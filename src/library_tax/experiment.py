@@ -33,7 +33,7 @@ FOLDS, WAKES, SWEEP_MAX, WORKERS, N_CONTROL = 5, 3, 16, 8, 200
 DATA, RESULTS = Path("data/arc-agi-1/data"), Path("results")
 
 
-def _search(job: tuple[Task, Grammar, int]) -> Result:
+def _search(job: tuple) -> Result:
     return search(*job)
 
 
@@ -260,8 +260,40 @@ def transfer(budget: int = BUDGET) -> None:
         f.writelines(json.dumps(x) + "\n" for x in records)
 
 
+def tiebreaks(budget: int = BUDGET, orders: int = 5) -> None:
+    """The positive control's held-out 2x2 again under other tie-break orders.
+
+    Libraries and weights are those in runs.json, so only the order within cost levels changes.
+    Order 0 is the original order and must reproduce results/searches.jsonl exactly.
+    """
+    runs = {(r["source"], r["fold"]): r for r in json.loads((RESULTS / "runs.json").read_text())}
+    tasks = [t for t, _ in control_tasks("positive", load_tasks(DATA / "training"), N_CONTROL, 1)]
+    fold = folds_of(tasks)
+    jobs, meta = [], []
+    for f in range(FOLDS):
+        run, test = runs["positive", f], [t for t in tasks if fold[t.name] == f]
+        k = run["k_mdl"]
+        library = {f"f{i + 1}": parse(b) for i, b in enumerate(run["library"][:k])}
+        grammars = {
+            (0, "uniform"): make_grammar({}),
+            (0, "learned"): make_grammar({}, Counter(run["counts"][0])),
+            (k, "uniform"): make_grammar(library),
+            (k, "learned"): make_grammar(library, Counter(run["counts"][k])),
+        }
+        for order in range(orders):
+            for (kk, weighting), grammar in grammars.items():
+                jobs += [(t, grammar, budget, order) for t in test]
+                meta += [(f, kk, weighting, grammar, t, order) for t in test]
+    with ProcessPoolExecutor(WORKERS) as pool:
+        found = parallel(_search, jobs, pool)
+    with open(RESULTS / "tiebreaks.jsonl", "w") as out:
+        for (f, kk, weighting, grammar, t, order), r in zip(meta, found, strict=True):
+            rec = record("positive", f, "tiebreak", kk, weighting, t, grammar, r, {})
+            out.write(json.dumps(rec | dict(tiebreak=order, lib_evals=r.lib_evals)) + "\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=["main", "transfer"])
+    parser.add_argument("stage", choices=["main", "transfer", "tiebreaks"])
     stage = parser.parse_args().stage
-    main() if stage == "main" else transfer()
+    dict(main=main, transfer=transfer, tiebreaks=tiebreaks)[stage]()

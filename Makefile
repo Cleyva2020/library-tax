@@ -1,5 +1,5 @@
 # Experiments write raw results to results/; `reproduce` regenerates every figure and number
-# from those files without searching. `run` repeats the experiments (about 30 min on 8 cores).
+# from those files without searching. `run` repeats the experiments (about 35 min on 8 cores).
 PY ?= .venv/bin/python
 export PYTHONPATH := src
 ARC_COMMIT := 399030444e0ab0cc8b4e199870fb20b863846f34
@@ -19,6 +19,7 @@ reproduce:
 run: data/arc-agi-1/data
 	$(PY) -m library_tax.experiment main
 	$(PY) -m library_tax.experiment transfer
+	$(PY) -m library_tax.experiment tiebreaks
 	$(PY) -m library_tax.analysis
 
 data: data/arc-agi-1/data
