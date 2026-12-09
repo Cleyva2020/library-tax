@@ -17,16 +17,18 @@ longer.
 found, so one bit is a factor of two in evaluations. A bit of program length costs about 0.65
 bits of search here, so that program should take about 1 bit more search: twice the evaluations.
 
-**Finding.** On 200 held-out tasks built from a planted library (a synthetic control), the learned
+**Finding.** In a synthetic control (200 held-out tasks built from a planted library), the learned
 library saves the 168 tasks that use it **4.3 bits** of search and costs the other 32 **0.9
-bits**, on average, close to the example's estimate. Learning the weights refunds only **18%** of
-that cost, or less under other orderings of equal-cost programs, because a context-free prior
-gives a useful abstraction the same high weight on every task; abstractions the training
-solutions rarely use are mostly refunded (both comparisons were made after the results). Real
-ARC tasks, where these tests were registered, agree in direction on small samples (11 informative
-tasks for the cost, 4 for the saving) but leave the refund undetermined; and in the control,
-minimum description length (MDL), the usual rule for choosing abstractions, stops adding them
-before held-out search cost stops falling.
+bits**, on average, about what the example predicts. Learning the weights refunds only **18%** of
+that cost, because a context-free prior gives a useful abstraction the same high weight on every
+task; abstractions that the training solutions rarely use are mostly refunded. In the same
+control, minimum description length (MDL), the usual rule for choosing abstractions, stops adding
+them before held-out search cost stops falling.
+
+**How far to trust it.** Both refund comparisons were made after the results, and other orderings
+of equal-cost programs give 0–14% instead of 18%. Real ARC tasks, where the tests were
+registered, agree in direction on small samples (11 informative tasks for the cost, 4 for the
+saving) and leave the refund undetermined.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
