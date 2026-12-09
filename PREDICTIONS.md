@@ -1,0 +1,198 @@
+# Pre-registration
+
+Written and committed before any search, compression or control-task generation has been run.
+Every number below is a prediction, not an observation. Changes made after this commit are
+listed under "Deviations" at the end, with the reason.
+
+## Question
+
+A learned library makes solutions shorter and the search space wider. When does an abstraction
+pay for itself, and does the minimum-description-length (MDL) score that selects it know?
+
+## The system, frozen
+
+**Grid algebra.** Values are ARC grids (integer arrays, colours 0-9, at most 30x30). One leaf,
+`x`, the task input. Nine unary ops: `flip_lr`, `flip_ud`, `transpose`, `crop` (bounding box
+of non-zero cells), `top_half`, `bottom_half`, `left_half`, `right_half` (for an odd length
+the middle row or column is dropped, so the two halves have equal size and a one-cell
+separator line is excluded), `upscale2` (each cell becomes a 2x2 block). Three binary ops:
+`hcat`, `vcat`, `overlay` (cells of the first argument where non-zero, else the second; equal
+shapes only). An op returns nothing when it does not apply (shape mismatch, result larger than
+30x30, empty grid). 13 symbols in all. Rotations, mirrors and tiles are absent on purpose. The
+set was fixed by inspecting training tasks only; `overlay` was kept because training tasks
+such as `e3497940` and `e98196ab` combine the two halves of the input.
+
+**Grammar and cost.** A grammar is a symbol set with a probability per symbol. A symbol costs
+`q(s) = ceil(8 * -log2 p(s)) / 8` bits: rounded *up* to 1/8 bit, so that the quantised
+code lengths still satisfy Kraft's inequality, `sum_s 2^-q(s) <= 1`. A program costs the sum
+of `q` over its nodes. All ordering, bounds and bit counts use `q`.
+
+**Search.** Bottom-up enumeration by increasing cost with observational equivalence (OE): a
+candidate is kept only if its tuple of outputs on the training inputs is new. One evaluation
+is one candidate (one symbol applied to already-computed children) executed on all training
+inputs, whether it fails, duplicates an earlier value, or is new. Within one cost level,
+candidates are evaluated in the order of a fixed 64-bit hash of their syntax tree, which acts
+as a reproducible random tie-break with no preference for any symbol. The search stops at the
+first candidate whose outputs equal every training output, or after the budget
+`B = 2^17 = 131,072` evaluations. The same budget and counting are used for every
+configuration. Because no op creates a colour, a task whose training outputs contain a colour
+absent from the corresponding input cannot be fit by any program; it is recorded as unsolved
+at budget without running (identical to running it).
+
+**Library learning.** Candidate abstractions are one-hole abstractions: take a subtree of a
+corpus program and replace every occurrence of one sub-expression by a variable, keeping only
+bodies with no free `x`. Candidates must match at least twice in the current corpus. The
+description length of a library plus corpus is
+
+- definitions: abstraction `i` (0-based) costs `|body| * log2(13 + i)` bits (a uniform code
+  over the 12 ops, the `i` earlier abstractions and the hole);
+- corpus: the symbols of the rewritten corpus under the adaptive add-one (Laplace) code, which
+  equals `log2 C(T+N-1, N-1) + log2(T! / prod_s n_s!)` for symbol counts `n_s`, total `T`,
+  alphabet size `N`. This is the two-part code for a unigram model: the counts, then which
+  arrangement.
+
+Greedy compression adds the candidate with the largest saving, rewrites the corpus
+(top-down, outermost match first), and repeats; MDL stops at the first non-positive saving.
+This is Stitch restricted to arity one, and byte-pair encoding lifted from strings to trees.
+
+**Weights.** Learned weights are add-one unigram frequencies over the alphabet, counted in the
+rewritten corpus: `p(s) = (n_s + 1) / (T + N)`. Uniform weights are `p(s) = 1/N`.
+
+**Wake-sleep.** Wake 0 searches with the base algebra and uniform weights. Each sleep phase
+re-learns the library from scratch on the corpus (the latest fitting program of every task fit
+so far, inlined to the base algebra) and refits the weights. Wakes 1 and 2 search with the
+current library and learned weights. The final library and weights come from the sleep after
+wake 2. Corpus programs are chosen by fitting the training pairs only; test outputs are never
+used for learning.
+
+## Task sources and splits
+
+- **Real.** ARC-AGI-1 training, 400 tasks, five-fold cross-validation over tasks (fold
+  assignment: seeded permutation of the sorted IDs, seed 0). Each fold runs wake-sleep on the
+  other four folds and is evaluated on its own tasks, so every held-out task is measured with a
+  library and weights learned without it. The full 400-task wake-sleep run is the M1
+  demonstration and supplies the library for the transfer test: ARC-AGI-1 evaluation, 400
+  tasks, run once at the end with no design change afterwards. Expect only a few dozen
+  solvable real tasks; that is the nature of whole-grid programs on ARC, and it is reported as
+  small n. Alford et al. (2021) do not list the IDs of their 36 symmetry tasks, so no by-name
+  comparison is possible.
+- **Positive control (instrument check).** 200 tasks, seed 1. A hidden library of six
+  abstractions, `mirror_h(a) = hcat(a, flip_lr(a))`, `mirror_v(a) = vcat(a, flip_ud(a))`,
+  `rot90(a) = transpose(flip_ud(a))`, `rot180(a) = flip_ud(flip_lr(a))`,
+  `tile_h(a) = hcat(a, a)`, `tile_v(a) = vcat(a, a)`. Each task's program is a chain of
+  `k ~ U{1,2,3}` hidden abstractions (drawn uniformly with replacement), applied with
+  probability 1/2 to one random base unary op of `x`. Inputs are the train and test inputs of
+  a random real training task; a draw is rejected if the program fails on any input or leaves
+  every training input unchanged. Same five-fold protocol.
+- **Negative control.** 200 tasks, seed 2. Programs are uniform random trees of the base
+  algebra with `s ~ U{3,4,5,6}` nodes, same inputs and rejection rule. There is no reuse
+  beyond chance. Same five-fold protocol.
+
+## Configurations and metrics
+
+The 2x2 on held-out tasks: {base algebra, base + learned library} x {uniform, learned
+weights}. "Base, learned" weights are fit to the same final corpus, inlined. All four cells
+share the corpus, so they differ only in representation and weights.
+
+- **Fit**: the first program found reproduces every training pair. **Solved**: fit and also
+  correct on every test input. **Fit-but-wrong** is reported separately.
+- **Evaluations to solution** `E`; a task not fit within `B` is censored at `B`.
+- **Search cost** of a task: `log2 E`, with censored tasks at `log2 B = 17` (a restricted
+  mean, conservative for any difference). Paired differences between two configurations use
+  tasks fit by at least one of them.
+- **Bits**: the cost `q` of the found program under the configuration's grammar. Mean bits
+  per cell are reported over the tasks fit in all four cells, so cells are compared on the same
+  tasks.
+- **Solve rate against budget**: the empirical distribution of `E` over all tasks of a source.
+- **Uses the library**: a program found by either library configuration contains an
+  abstraction. This split separates payoff (library-using tasks) from tax (library-free
+  tasks).
+- **Uncertainty**: paired bootstrap over tasks, 10,000 resamples, seed 0, percentile 95%
+  intervals. Held-out tasks are pooled over folds.
+- **Bound decomposition (M3)**, for every fit (task, configuration):
+  `bits - log2 E = [bits - log2 #trees(<= bits)] + [log2 #trees(<= bits) - log2 C_L] + [log2 C_L - log2 E]`:
+  Kraft slack (the counting bound against the true number of trees at or below that cost,
+  computed exactly by dynamic programming over the quantised grammar), the OE saving (trees
+  never generated, against `C_L`, the candidates OE generates up to the end of the solution's
+  cost level), and the within-level stop.
+- **Sweep (M4)**: for each fold, continue the greedy MDL sequence past the stop to 16
+  abstractions (or until no candidate matches twice). At each library size `k`, held-out
+  search cost under uniform weights and under learned weights refit at that `k`. `k_MDL` is
+  MDL's stop (adaptive code). `k_U` is the minimiser of the same description length with the
+  uniform code `T * log2 N` for the corpus, along the same sequence. Sweep cost is averaged
+  over the held-out tasks fit by at least one (k, weighting). Regret of a stopping
+  rule: mean held-out cost at each task's own-fold stop minus the minimum over `k` of the
+  pooled curve.
+- **Hidden-library recovery**: a learned abstraction recovers a hidden one if their outputs
+  (including failure) agree on 64 random probe grids.
+
+## Predictions
+
+Each has a point guess, a range, and what falsifies it.
+
+**P0. Instrument and scale.**
+- P0a. Positive control: the final library of every fold recovers at least 4 of the 6 hidden
+  abstractions (point: 5). Falsified if any fold recovers fewer than 4.
+- P0b. Negative control: MDL keeps at most 1 abstraction in every fold (point: 0). Falsified
+  if any fold keeps 2 or more.
+- P0c. Real training, wake 0 (base, uniform) fits 15-45 of 400 tasks (point 28), with at
+  least one fit-but-wrong task. A scale check, not a hypothesis.
+
+**P1. Bits bound search time.**
+- P1a. No fit (task, configuration) has `log2 E > bits`. Any violation is a bug.
+- P1b. The median gap `bits - log2 E` over fit pairs lies in [4, 12] bits (point 7).
+- P1c. OE is the smaller share of the gap: the median OE saving lies in [1, 4] bits and is
+  less than half the median gap. Falsified if the median OE saving exceeds half the median gap.
+
+**P2. One currency.** For tasks fit in both configurations of a pair, regress the change in
+`log2 E` on the change in bits (OLS with intercept), separately for the library lever
+(library vs base, uniform weights) and the weights lever (learned vs uniform, base algebra),
+pooling the three sources. Prediction: both slopes lie in [0.5, 1.0] and differ by less than
+0.3. Falsified if a slope falls outside [0.4, 1.1], or the slopes differ by more than 0.3 with
+a bootstrap interval for the difference that excludes 0. Also: the pooled Pearson correlation
+between bits and `log2 E` over all fit (task, configuration) pairs is at least 0.8.
+
+**P3. The library tax and its refund.**
+- P3a. On held-out library-free real tasks, the library with uniform weights costs more than
+  the base algebra with uniform weights: mean paired difference in `log2 E` in [0.3, 2.0] bits
+  (point 0.9), interval excluding 0. Falsified if the interval includes 0 or lies outside the
+  range.
+- P3b. Learned weights refund at least half of it:
+  `tax_learned = mean(log2 E[lib, learned] - log2 E[base, learned])` on the same tasks is at
+  most half of `tax_uniform` (point refund: 80%). Falsified if the refund is below 50%.
+- P3c. In the sweep on the negative control, where no abstraction is useful, held-out cost
+  under uniform weights rises with library size at 0.1-0.4 bits per added abstraction
+  (slope of a line fit over `k`); under learned weights the slope is less than a third of
+  that. Falsified if the uniform slope is outside [0.05, 0.6] or the learned slope is more
+  than a third of it.
+
+**P4. MDL's stopping point.**
+- P4a. Under learned weights, the regret of stopping at `k_MDL` is at most 0.25 bits for each
+  source. Falsified if regret exceeds 0.25 bits and the paired interval for
+  `cost(k_MDL) - cost(k*)` excludes 0.
+- P4b. Uniform-weight search prefers smaller libraries: the minimiser of held-out cost under
+  uniform weights is at most `k_MDL`, and stopping at `k_U` has uniform-weight regret at most
+  0.25 bits. Falsified as in P4a.
+
+**P5. The positive control shows the predicted speedup.**
+- P5a. Held-out solve rate at `B`: library with learned weights minus base with uniform
+  weights is at least +30 percentage points (point +45).
+- P5b. On held-out library-using tasks fit by both of those configurations, the mean change in
+  `log2 E` is at most -2 bits (point -4).
+
+**P6. The negative control shows no library effect.**
+- P6a. Held-out mean paired difference, library minus base, has absolute value at most 0.25
+  bits under each weighting, with an interval that includes 0.
+- P6b. Learned weights alone still help a little, by learning generic structure such as how
+  often `x` occurs: base-learned minus base-uniform lies in [-2.5, -0.3] bits.
+
+**P7. Real tasks, wake-sleep on all 400 training tasks (M1).** Fit tasks rise from wake 0 to
+wake 2 by at least 2 (point +4), and the final library contains a horizontal or vertical
+mirror or stack (`hcat`/`vcat` of a grid with itself or its flip).
+
+**P8. Transfer to ARC-AGI-1 evaluation (one run).** Base with uniform weights fits 5-25 tasks
+(point 12); library with learned weights fits at least as many.
+
+## Deviations
+
+None yet.
