@@ -494,8 +494,8 @@ def transfer(data: Data) -> dict:
     return out
 
 
-def figures(data: Data, summary: dict) -> None:
-    FIGURES.mkdir(exist_ok=True)
+def _sweep_figure(summary: dict) -> None:
+    """Mean held-out search cost against library size, one panel per source."""
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.2), dpi=150)
     for ax, s in zip(axes, SOURCES, strict=True):
         sw = summary["sweep"][s]
@@ -522,6 +522,9 @@ def figures(data: Data, summary: dict) -> None:
     fig.savefig(FIGURES / "sweep.png")
     plt.close(fig)
 
+
+def _bound_figure(summary: dict) -> None:
+    """log2 evaluations against the solution's description length."""
     pts = summary["bound"]["points"]
     fig, ax = plt.subplots(figsize=(4.6, 3.6), dpi=150)
     for s, colour, marker in zip(SOURCES, (BLUE, ORANGE, AQUA), "o^s", strict=True):
@@ -538,6 +541,9 @@ def figures(data: Data, summary: dict) -> None:
     fig.savefig(FIGURES / "bound.png")
     plt.close(fig)
 
+
+def _solve_rate_figure(data: Data) -> None:
+    """Held-out tasks solved within each budget, by cell and source."""
     budgets = 2 ** np.linspace(0, LOG2B, 200)
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.0), dpi=150)
     for ax, s in zip(axes, SOURCES, strict=True):
@@ -556,17 +562,17 @@ def figures(data: Data, summary: dict) -> None:
     plt.close(fig)
 
 
-def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
-    """Each registered prediction, what was observed, and whether it held (PREDICTIONS.md)."""
-    sw, med, cu, bd = s["sweep"], s["bound"]["median"], s["currency"], s["bound"]
+def figures(data: Data, summary: dict) -> None:
+    FIGURES.mkdir(exist_ok=True)
+    _sweep_figure(summary)
+    _bound_figure(summary)
+    _solve_rate_figure(data)
+
+
+def _instrument_verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """P0: the instrument and the scale of real tasks."""
     rec, kneg = [len(r) for r in s["recovered"].values()], list(s["negative_k_mdl"].values())
-    w0, w2, tax, neg = s["wakes"][0], s["wakes"][-1], s["tax"]["real"], s["differences"]["negative"]
-    regret = {src: sw[src]["learned"]["k_mdl"]["vs_best"] for src in SOURCES}
-    u_stop = {src: sw[src]["uniform"]["k_uniform"]["vs_best"] for src in SOURCES}
-    lib, slopes = cu["library"]["est"], (sw["negative"]["uniform"], sw["negative"]["learned"])
-    tr = s["transfer"]["cells"] if s["transfer"] else {}
-    base_fit, lib_fit = (tr.get(c, {}).get("fit", -1) for c in ("base/uniform", "lib/learned"))
-    nl = [neg["all"][f"library ({w})"] for w in COLOUR]
+    w0 = s["wakes"][0]
     return [
         ("P0a", "positive control: every fold recovers >= 4 of 6", str(rec), min(rec) >= 4),
         ("P0b", "negative control: MDL keeps <= 1 per fold", str(kneg), max(kneg) <= 1),
@@ -576,6 +582,14 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
             f"{w0['fit']} fit, {w0['wrong']} wrong",
             15 <= w0["fit"] <= 45 and w0["wrong"] >= 1,
         ),
+    ]
+
+
+def _bound_verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """P1 and P2: the counting bound and one currency."""
+    med, cu, bd = s["bound"]["median"], s["currency"], s["bound"]
+    lib = cu["library"]["est"]
+    return [
         (
             "P1a",
             "no search exceeds 2^bits evaluations",
@@ -597,6 +611,14 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
             and abs(cu["difference"]["est"]) < 0.3
             and bd["pearson"] >= 0.8,
         ),
+    ]
+
+
+def _tax_verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """P3: the library tax and its refund."""
+    tax, sw = s["tax"]["real"], s["sweep"]
+    slopes = (sw["negative"]["uniform"], sw["negative"]["learned"])
+    return [
         (
             "P3a",
             "ARC library-free tax in [0.3, 2.0], CI above 0",
@@ -616,6 +638,15 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
             0.1 <= slopes[0]["slope"]["est"] <= 0.4
             and slopes[1]["slope"]["est"] < slopes[0]["slope"]["est"] / 3,
         ),
+    ]
+
+
+def _stop_verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """P4: MDL's stopping point."""
+    sw = s["sweep"]
+    regret = {src: sw[src]["learned"]["k_mdl"]["vs_best"] for src in SOURCES}
+    u_stop = {src: sw[src]["uniform"]["k_uniform"]["vs_best"] for src in SOURCES}
+    return [
         (
             "P4a",
             "learned-weight regret of the MDL stop <= 0.25 in every source",
@@ -632,6 +663,14 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
             all(sw[k]["uniform"]["argmin"] <= max(sw[k]["k_mdl"].values()) for k in SOURCES)
             and all(v["est"] <= 0.25 for v in u_stop.values()),
         ),
+    ]
+
+
+def _control_verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """P5 and P6: the positive and negative controls."""
+    neg = s["differences"]["negative"]
+    nl = [neg["all"][f"library ({w})"] for w in COLOUR]
+    return [
         (
             "P5a",
             "positive solve rate gain >= 30 points",
@@ -656,6 +695,15 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
             fmt(neg["all"]["weights (base)"]),
             -2.5 <= neg["all"]["weights (base)"]["est"] <= -0.3,
         ),
+    ]
+
+
+def _real_task_verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """P7 and P8: wake-sleep on ARC training tasks and the transfer to ARC evaluation."""
+    w0, w2 = s["wakes"][0], s["wakes"][-1]
+    tr = s["transfer"]["cells"] if s["transfer"] else {}
+    base_fit, lib_fit = (tr.get(c, {}).get("fit", -1) for c in ("base/uniform", "lib/learned"))
+    return [
         (
             "P7",
             "ARC wake-sleep: fits rise >= 2, final library has a mirror or stack",
@@ -671,18 +719,29 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
     ]
 
 
+def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """Each registered prediction, what was observed, and whether it held (PREDICTIONS.md)."""
+    groups = (
+        _instrument_verdicts,
+        _bound_verdicts,
+        _tax_verdicts,
+        _stop_verdicts,
+        _control_verdicts,
+        _real_task_verdicts,
+    )
+    return [v for group in groups for v in group(s)]
+
+
 def fmt(b: dict, digits: int = 2) -> str:
     if b.get("est") is None:
         return "n/a"
     return f"{b['est']:.{digits}f} [{b['lo']:.{digits}f}, {b['hi']:.{digits}f}]"
 
 
-def report(summary: dict) -> str:
-    """The summary as markdown tables, so every README number has a visible source."""
-    out = ["# Results report", "", "Generated from results/ by `make reproduce`.", ""]
+def _verdict_lines(summary: dict) -> list[str]:
     v = summary["verdicts"]
     held = sum(ok for *_, ok in v)
-    out += ["## Predicted versus observed", ""]
+    out = ["## Predicted versus observed", ""]
     out += [f"{held} of {len(v)} registered predictions held and {len(v) - held} were refuted, "]
     out[-1] += "by the criteria in PREDICTIONS.md."
     out += ["", "| | prediction | observed | verdict |", "|---|---|---|---|"]
@@ -690,27 +749,32 @@ def report(summary: dict) -> str:
     out += ["", "Verdicts score each prediction's stated range and conditions. Scoring by the "]
     out[-1] += "falsification clauses instead, which allow for uncertainty, changes only P1c: its "
     out[-1] += "clause names just the half-the-gap condition, which held."
-    out.append("")
-    for s in SOURCES:
-        t = summary["table"][s]
-        out += [f"## {TITLE[s]}: {t['n']} held-out tasks", ""]
-        out += [
-            "| cell | fit | solved | fit-but-wrong | mean bits | mean log2 E |",
-            "|---|---|---|---|---|---|",
-        ]
-        for c, v in t["cells"].items():
-            bits = "n/a" if v["bits"] is None else f"{v['bits']:.2f}"
-            out.append(
-                f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} | {bits} | {v['cost']:.2f} |"
-            )
-        out += ["", f"Mean bits: the {t['n_all4']} tasks fit in all four cells. Mean log2 E: the "]
-        out[-1] += f"{t['n_any']} tasks fit in any cell, unfit counted at {LOG2B:.0f}."
-        out += ["", "| change in log2 E | all | uses library | library-free |", "|---|---|---|---|"]
-        for p in PAIRS:
-            cells = [summary["differences"][s][w][p] for w in ("all", "uses", "free")]
-            out.append(f"| {p} | " + " | ".join(f"{fmt(c)} n={c['n']}" for c in cells) + " |")
-        out.append("")
-    out += ["## Tax and refund on library-free held-out tasks", ""]
+    return [*out, ""]
+
+
+def _source_lines(summary: dict, s: str) -> list[str]:
+    t = summary["table"][s]
+    out = [f"## {TITLE[s]}: {t['n']} held-out tasks", ""]
+    out += [
+        "| cell | fit | solved | fit-but-wrong | mean bits | mean log2 E |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c, v in t["cells"].items():
+        bits = "n/a" if v["bits"] is None else f"{v['bits']:.2f}"
+        out.append(
+            f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} | {bits} | {v['cost']:.2f} |"
+        )
+    out += ["", f"Mean bits: the {t['n_all4']} tasks fit in all four cells. Mean log2 E: the "]
+    out[-1] += f"{t['n_any']} tasks fit in any cell, unfit counted at {LOG2B:.0f}."
+    out += ["", "| change in log2 E | all | uses library | library-free |", "|---|---|---|---|"]
+    for p in PAIRS:
+        cells = [summary["differences"][s][w][p] for w in ("all", "uses", "free")]
+        out.append(f"| {p} | " + " | ".join(f"{fmt(c)} n={c['n']}" for c in cells) + " |")
+    return [*out, ""]
+
+
+def _tax_lines(summary: dict) -> list[str]:
+    out = ["## Tax and refund on library-free held-out tasks", ""]
     out += ["Tax: change in log2 E, library at the MDL stop minus base, with uniform weights and, "]
     out[-1] += "on the same tasks, with learned weights (the P3a and P3b definitions)."
     out.append("")
@@ -726,7 +790,11 @@ def report(summary: dict) -> str:
     out += ["- positive, resampling the five folds instead of tasks (exploratory): uniform "]
     out[-1] += f"{fmt(fc['uniform'])}, learned {fmt(fc['learned'])}, refund {fmt(fc['refund'])}; "
     out[-1] += "refund by fold: " + ", ".join(f"{v:.2f} (n={n})" for n, v in fc["by_fold"].values())
-    out += ["", "## Library-size sweep", ""]
+    return out
+
+
+def _sweep_lines(summary: dict) -> list[str]:
+    out = ["", "## Library-size sweep", ""]
     for s in SOURCES:
         sw = summary["sweep"][s]
         out += [f"- {s}, {sw['n']} tasks fit at any size: k_MDL by fold "]
@@ -739,8 +807,12 @@ def report(summary: dict) -> str:
             out[-1] += f"vs best {fmt(r['vs_best'])}"
         out += [f"  - slope per abstraction: uniform {fmt(sw['uniform']['slope'], 3)}, "]
         out[-1] += f"learned {fmt(sw['learned']['slope'], 3)}"
+    return out
+
+
+def _bound_lines(summary: dict) -> list[str]:
     b = summary["bound"]
-    out += ["", "## Counting bound", ""]
+    out = ["", "## Counting bound", ""]
     out += [f"- violations: {b['violations']} of {b['distinct']} distinct fit searches "]
     out[-1] += f"({b['checked']} fit records; base searches recur across stages and folds)"
     out += [f"- held-out 2x2 pairs: {b['n']}; Pearson r(bits, log2 E) = {b['pearson']:.3f}"]
@@ -752,7 +824,11 @@ def report(summary: dict) -> str:
         for k in cu
         if k != "n"
     ]
-    out += [f"- pairs: {cu['n']}", "", "## Wake-sleep on all 400 training tasks", ""]
+    return [*out, f"- pairs: {cu['n']}"]
+
+
+def _wake_lines(summary: dict) -> list[str]:
+    out = ["", "## Wake-sleep on all 400 training tasks", ""]
     out += [
         "| wake | fit | solved | fit-but-wrong | library after this wake |",
         "|---|---|---|---|---|",
@@ -762,12 +838,12 @@ def report(summary: dict) -> str:
         out.append(f"| {w['wake']} | {w['fit']} | {w['solved']} | {w['wrong']} | {lib or 'none'} |")
     out += ["", "Tasks using each abstraction of the final library:", ""]
     out += [f"- {f}: {', '.join(ts)}" for f, ts in summary["wakes"][-1]["uses"].items()]
-    out += [
-        "",
-        "## Controls",
-        "",
-        f"- positive, hidden abstractions recovered: {summary['recovered']}",
-    ]
+    return out
+
+
+def _control_lines(summary: dict) -> list[str]:
+    out = ["", "## Controls", ""]
+    out += [f"- positive, hidden abstractions recovered: {summary['recovered']}"]
     out += [f"- negative, MDL library size by fold: {summary['negative_k_mdl']}"]
     out += [
         f"- positive, solved share lib/learned minus base/uniform: {fmt(summary['solve_gain'], 3)}"
@@ -775,7 +851,11 @@ def report(summary: dict) -> str:
     out += [
         f"- positive, uses library and fit by both: change in log2 E {fmt(summary['uses_both'])}"
     ]
-    out += ["", "## Exploratory analyses (not registered)", ""]
+    return out
+
+
+def _exploratory_lines(summary: dict) -> list[str]:
+    out = ["", "## Exploratory analyses (not registered)", ""]
     out += ["Tax on library-free tasks fit by both cells, predicted as the weights lever's "]
     out[-1] += "exchange rate times the change in the base program's length, against the measured"
     out[-1] += (
@@ -798,41 +878,72 @@ def report(summary: dict) -> str:
         top = sorted(a["bits_added"].items(), key=lambda kv: -kv[1])[:4]
         out += [f"- {run}: {a['abstraction_mass']:.2f} (uniform share {a['uniform_share']:.2f}); "]
         out[-1] += ", ".join(f"{b} {v:+.2f}" for b, v in top)
-    out += ["", "## Robustness and mechanism (exploratory)", ""]
+    return out
+
+
+def _tiebreak_lines(tb: dict) -> list[str]:
+    out = ["", "Positive control, held-out 2x2 under five tie-break orders, libraries and "]
+    out[-1] += f"weights fixed (order 0 repeats {tb['reproduced']} of {tb['of']} searches exactly):"
+    for o, v in tb["orders"].items():
+        out += [f"- order {o}, {v['uniform']['n']} library-free tasks: uniform "]
+        out[-1] += f"{fmt(v['uniform'])}, learned {fmt(v['learned'])}, refund {fmt(v['refund'])};"
+        out[-1] += f" library-using tasks (n={v['payoff']['n']}): {fmt(v['payoff'])}"
+    out += ["", "Positive control, library-free searches at the MDL stop: share of evaluated "]
+    out[-1] += "candidates that contain an abstraction (mean per task; pooled), and log2 of the"
+    out[-1] += " evaluations of the other candidates minus log2 E of the base search:"
+    for w, v in tb["abstraction_evals"].items():
+        out += [f"- {w} weights: {fmt(v['share'])}; pooled {v['pooled']:.2f}; other "]
+        out[-1] += f"candidates minus base {fmt(v['rest_minus_base'])}"
+    return out
+
+
+def _robustness_lines(summary: dict) -> list[str]:
+    out = ["", "## Robustness and mechanism (exploratory)", ""]
     out += ["Tax and refund with a library of exactly k abstractions (the P3 definitions; "]
     out[-1] += "library-free means neither library search at that k used an abstraction):"
     for key, v in summary["fixed_k"].items():
         out += [f"- {key}, n={v['uniform']['n']}: uniform {fmt(v['uniform'])}, learned "]
         out[-1] += f"{fmt(v['learned'])}, refund {fmt(v['refund'])}"
-    if tb := summary["tiebreaks"]:
-        out += ["", "Positive control, held-out 2x2 under five tie-break orders, libraries and "]
-        out[-1] += (
-            f"weights fixed (order 0 repeats {tb['reproduced']} of {tb['of']} searches exactly):"
-        )
-        for o, v in tb["orders"].items():
-            out += [f"- order {o}, {v['uniform']['n']} library-free tasks: uniform "]
-            out[-1] += (
-                f"{fmt(v['uniform'])}, learned {fmt(v['learned'])}, refund {fmt(v['refund'])};"
-            )
-            out[-1] += f" library-using tasks (n={v['payoff']['n']}): {fmt(v['payoff'])}"
-        out += ["", "Positive control, library-free searches at the MDL stop: share of evaluated "]
-        out[-1] += "candidates that contain an abstraction (mean per task; pooled), and log2 of the"
-        out[-1] += " evaluations of the other candidates minus log2 E of the base search:"
-        for w, v in tb["abstraction_evals"].items():
-            out += [f"- {w} weights: {fmt(v['share'])}; pooled {v['pooled']:.2f}; other "]
-            out[-1] += f"candidates minus base {fmt(v['rest_minus_base'])}"
+    if summary["tiebreaks"]:
+        out += _tiebreak_lines(summary["tiebreaks"])
     out += ["", "Small samples, mean with a t-interval:"]
-    out += [f"- {k}, n={v['n']}: {fmt(v)}" for k, v in summary["small_n"].items()]
-    if tr := summary["transfer"]:
-        out += ["", "## Transfer to ARC-AGI-1 evaluation (one run)", ""]
-        out += ["| cell | fit | solved | fit-but-wrong | tasks fit |", "|---|---|---|---|---|"]
-        for c, v in tr["cells"].items():
-            tasks = ", ".join(tr["fit_tasks"][c])
-            out += [f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} | {tasks} |"]
-        out += ["", f"Tasks solved, lib/learned minus base/uniform: {fmt(tr['solved_gain'], 0)}"]
-        out += [f"(gained {', '.join(tr['gained'])}; lost {', '.join(tr['lost']) or 'none'}; "]
-        out[-1] += f"exact sign test p = {tr['sign_test_p']:.3f}; of the gained, solved by "
-        out[-1] += f"base/learned without the library: {', '.join(tr['gained_by_weights_alone'])})"
+    return out + [f"- {k}, n={v['n']}: {fmt(v)}" for k, v in summary["small_n"].items()]
+
+
+def _transfer_lines(summary: dict) -> list[str]:
+    tr = summary["transfer"]
+    if not tr:
+        return []
+    out = ["", "## Transfer to ARC-AGI-1 evaluation (one run)", ""]
+    out += ["| cell | fit | solved | fit-but-wrong | tasks fit |", "|---|---|---|---|---|"]
+    for c, v in tr["cells"].items():
+        tasks = ", ".join(tr["fit_tasks"][c])
+        out += [f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} | {tasks} |"]
+    out += ["", f"Tasks solved, lib/learned minus base/uniform: {fmt(tr['solved_gain'], 0)}"]
+    out += [f"(gained {', '.join(tr['gained'])}; lost {', '.join(tr['lost']) or 'none'}; "]
+    out[-1] += f"exact sign test p = {tr['sign_test_p']:.3f}; of the gained, solved by "
+    out[-1] += f"base/learned without the library: {', '.join(tr['gained_by_weights_alone'])})"
+    return out
+
+
+def report(summary: dict) -> str:
+    """The summary as markdown tables, so every README number has a visible source."""
+    out = ["# Results report", "", "Generated from results/ by `make reproduce`.", ""]
+    out += _verdict_lines(summary)
+    for s in SOURCES:
+        out += _source_lines(summary, s)
+    sections = (
+        _tax_lines,
+        _sweep_lines,
+        _bound_lines,
+        _wake_lines,
+        _control_lines,
+        _exploratory_lines,
+        _robustness_lines,
+        _transfer_lines,
+    )
+    for section in sections:
+        out += section(summary)
     return "\n".join(out) + "\n"
 
 
