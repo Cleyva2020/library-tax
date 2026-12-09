@@ -72,6 +72,7 @@ class Result:
     bits: float | None = None
     before: int = 0
     level_size: int = 0
+    lib_evals: int = 0  # evaluated candidates that contain an abstraction
 
 
 def _key(values: tuple[Grid, ...]) -> bytes:
@@ -89,8 +90,9 @@ def _mix(z: np.ndarray) -> np.ndarray:
     return z ^ (z >> np.uint64(31))
 
 
-def _salt(symbol: str, library: Library) -> np.uint64:
+def _salt(symbol: str, library: Library, tiebreak: int = 0) -> np.uint64:
     text = symbol if symbol not in library else repr(library[symbol])
+    text = f"{tiebreak}:{text}" if tiebreak else text
     return np.uint64(zlib.crc32(text.encode()))
 
 
@@ -119,12 +121,12 @@ def _lift(symbol: str, library: Library) -> Callable[..., tuple[Grid, ...] | Non
     return apply1
 
 
-def search(task: Task, grammar: Grammar, budget: int) -> Result:
+def search(task: Task, grammar: Grammar, budget: int, tiebreak: int = 0) -> Result:
     """Enumerate programs by increasing cost, keeping one program per distinct output tuple.
 
     Every candidate executed counts as one evaluation, including failures and duplicates.
     Ties within a cost level are broken by a hash of the candidate's syntax tree: a fixed
-    pseudo-random order that favours no symbol.
+    pseudo-random order that favours no symbol; `tiebreak` selects another such order.
     """
     if not colour_feasible(task):
         return Result(budget)  # no program can fit: identical to exhausting the budget
@@ -132,7 +134,7 @@ def search(task: Task, grammar: Grammar, budget: int) -> Result:
     target = _key(tuple(o for _, o in task.train))
     lib, cost = grammar.library, grammar.cost
     apply = {s: _lift(s, lib) for s in cost if s != "x"}
-    salt = {s: _salt(s, lib) for s in cost}
+    salt = {s: _salt(s, lib, tiebreak) for s in cost}
     unary = [(s, q) for s, q in cost.items() if arity(s) == 1]
     binary = [(s, q) for s, q in cost.items() if arity(s) == 2]
 
@@ -141,7 +143,8 @@ def search(task: Task, grammar: Grammar, budget: int) -> Result:
     hashes = np.zeros(budget + 1, dtype=np.uint64)
     levels: dict[int, np.ndarray] = {}  # cost -> ids of kept programs at that cost
     seen: set[bytes] = set()
-    evals, c, top = 0, 0, max(cost.values())
+    has_lib: list[bool] = []  # per kept program: does it contain an abstraction?
+    evals, lib_evals, c, top = 0, 0, 0, max(cost.values())
     while evals < budget and c <= 2 * max(levels, default=0) + top:
         blocks: list[tuple[str, np.ndarray | None, np.ndarray | None]] = []
         if c == cost["x"]:
@@ -182,6 +185,8 @@ def search(task: Task, grammar: Grammar, budget: int) -> Result:
                 i, j = divmod(off, len(b))
                 out, kids = apply[s](values[a[i]], values[b[j]]), (int(a[i]), int(b[j]))
             evals += 1
+            uses = s in lib or any(has_lib[kid] for kid in kids)
+            lib_evals += uses
             if out is None:
                 continue
             k = _key(out)
@@ -190,15 +195,16 @@ def search(task: Task, grammar: Grammar, budget: int) -> Result:
             seen.add(k)
             hashes[len(values)] = h[cand]
             kept.append(len(values))
+            has_lib.append(uses)
             values.append(out)
             recipe.append((s, *kids))
             if k == target:
                 program = _rebuild(recipe, len(values) - 1)
-                return Result(evals, program, c / UNITS_PER_BIT, before, len(h))
+                return Result(evals, program, c / UNITS_PER_BIT, before, len(h), lib_evals)
         if kept:
             levels[c] = np.array(kept)
         c += 1
-    return Result(evals)
+    return Result(evals, lib_evals=lib_evals)
 
 
 def _rebuild(recipe: list[tuple], i: int) -> Tree:

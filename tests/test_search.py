@@ -122,3 +122,18 @@ def test_a_library_turns_a_deep_program_into_a_shallow_one():
     assert search(task, GRAMMARS[0], 2**14).program is None
     r = search(task, GRAMMARS[1], 2**14)
     assert r.program == parse("f2(f1(x))") and r.evals < 200
+
+
+@pytest.mark.parametrize("grammar", GRAMMARS)
+def test_another_tie_break_reorders_only_the_solution_cost_level(grammar):
+    for _, task in _random_tasks(8, 15, 5):
+        a, b = search(task, grammar, 2**15), search(task, grammar, 2**15, tiebreak=3)
+        if a.program is not None and b.program is not None:
+            assert (a.bits, a.before, a.level_size) == (b.bits, b.before, b.level_size)
+
+
+def test_evaluations_of_abstractions_are_counted_only_with_a_library():
+    tasks = [t for _, t in _random_tasks(9, 10, 4)]
+    assert all(search(t, GRAMMARS[0], 2**12).lib_evals == 0 for t in tasks)
+    found = [search(t, GRAMMARS[1], 2**12) for t in tasks]
+    assert all(r.lib_evals < r.evals for r in found) and sum(r.lib_evals for r in found) > 0
