@@ -1,0 +1,400 @@
+{"task": "pos000", "kind": "positive", "program": "tile_h(mirror_h(mirror_h(left_half(x))))", "base_program": "hcat(hcat(hcat(left_half(x), flip_lr(left_half(x))), flip_lr(hcat(left_half(x), flip_lr(left_half(x))))), hcat(hcat(left_half(x), flip_lr(left_half(x))), flip_lr(hcat(left_half(x), flip_lr(left_half(x))))))"}
+{"task": "pos001", "kind": "positive", "program": "tile_h(mirror_v(rot90(x)))", "base_program": "hcat(vcat(transpose(flip_ud(x)), flip_ud(transpose(flip_ud(x)))), vcat(transpose(flip_ud(x)), flip_ud(transpose(flip_ud(x)))))"}
+{"task": "pos002", "kind": "positive", "program": "mirror_h(crop(x))", "base_program": "hcat(crop(x), flip_lr(crop(x)))"}
+{"task": "pos003", "kind": "positive", "program": "mirror_h(rot90(rot90(x)))", "base_program": "hcat(transpose(flip_ud(transpose(flip_ud(x)))), flip_lr(transpose(flip_ud(transpose(flip_ud(x))))))"}
+{"task": "pos004", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos005", "kind": "positive", "program": "rot180(rot90(x))", "base_program": "flip_ud(flip_lr(transpose(flip_ud(x))))"}
+{"task": "pos006", "kind": "positive", "program": "mirror_h(rot90(x))", "base_program": "hcat(transpose(flip_ud(x)), flip_lr(transpose(flip_ud(x))))"}
+{"task": "pos007", "kind": "positive", "program": "rot180(bottom_half(x))", "base_program": "flip_ud(flip_lr(bottom_half(x)))"}
+{"task": "pos008", "kind": "positive", "program": "rot180(flip_lr(x))", "base_program": "flip_ud(flip_lr(flip_lr(x)))"}
+{"task": "pos009", "kind": "positive", "program": "rot180(mirror_v(tile_v(left_half(x))))", "base_program": "flip_ud(flip_lr(vcat(vcat(left_half(x), left_half(x)), flip_ud(vcat(left_half(x), left_half(x))))))"}
+{"task": "pos010", "kind": "positive", "program": "mirror_v(mirror_h(x))", "base_program": "vcat(hcat(x, flip_lr(x)), flip_ud(hcat(x, flip_lr(x))))"}
+{"task": "pos011", "kind": "positive", "program": "tile_h(mirror_v(rot180(x)))", "base_program": "hcat(vcat(flip_ud(flip_lr(x)), flip_ud(flip_ud(flip_lr(x)))), vcat(flip_ud(flip_lr(x)), flip_ud(flip_ud(flip_lr(x)))))"}
+{"task": "pos012", "kind": "positive", "program": "tile_h(mirror_v(rot90(x)))", "base_program": "hcat(vcat(transpose(flip_ud(x)), flip_ud(transpose(flip_ud(x)))), vcat(transpose(flip_ud(x)), flip_ud(transpose(flip_ud(x)))))"}
+{"task": "pos013", "kind": "positive", "program": "rot180(rot180(right_half(x)))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(right_half(x)))))"}
+{"task": "pos014", "kind": "positive", "program": "mirror_v(mirror_v(flip_lr(x)))", "base_program": "vcat(vcat(flip_lr(x), flip_ud(flip_lr(x))), flip_ud(vcat(flip_lr(x), flip_ud(flip_lr(x)))))"}
+{"task": "pos015", "kind": "positive", "program": "mirror_v(tile_h(tile_v(x)))", "base_program": "vcat(hcat(vcat(x, x), vcat(x, x)), flip_ud(hcat(vcat(x, x), vcat(x, x))))"}
+{"task": "pos016", "kind": "positive", "program": "mirror_h(top_half(x))", "base_program": "hcat(top_half(x), flip_lr(top_half(x)))"}
+{"task": "pos017", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos018", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos019", "kind": "positive", "program": "rot180(rot90(x))", "base_program": "flip_ud(flip_lr(transpose(flip_ud(x))))"}
+{"task": "pos020", "kind": "positive", "program": "tile_v(tile_v(x))", "base_program": "vcat(vcat(x, x), vcat(x, x))"}
+{"task": "pos021", "kind": "positive", "program": "rot90(bottom_half(x))", "base_program": "transpose(flip_ud(bottom_half(x)))"}
+{"task": "pos022", "kind": "positive", "program": "tile_v(tile_h(x))", "base_program": "vcat(hcat(x, x), hcat(x, x))"}
+{"task": "pos023", "kind": "positive", "program": "mirror_v(x)", "base_program": "vcat(x, flip_ud(x))"}
+{"task": "pos024", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos025", "kind": "positive", "program": "rot180(mirror_v(bottom_half(x)))", "base_program": "flip_ud(flip_lr(vcat(bottom_half(x), flip_ud(bottom_half(x)))))"}
+{"task": "pos026", "kind": "positive", "program": "mirror_v(rot90(right_half(x)))", "base_program": "vcat(transpose(flip_ud(right_half(x))), flip_ud(transpose(flip_ud(right_half(x)))))"}
+{"task": "pos027", "kind": "positive", "program": "mirror_v(x)", "base_program": "vcat(x, flip_ud(x))"}
+{"task": "pos028", "kind": "positive", "program": "tile_v(mirror_h(rot180(x)))", "base_program": "vcat(hcat(flip_ud(flip_lr(x)), flip_lr(flip_ud(flip_lr(x)))), hcat(flip_ud(flip_lr(x)), flip_lr(flip_ud(flip_lr(x)))))"}
+{"task": "pos029", "kind": "positive", "program": "rot180(rot180(upscale2(x)))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(upscale2(x)))))"}
+{"task": "pos030", "kind": "positive", "program": "mirror_h(upscale2(x))", "base_program": "hcat(upscale2(x), flip_lr(upscale2(x)))"}
+{"task": "pos031", "kind": "positive", "program": "tile_v(rot180(mirror_v(x)))", "base_program": "vcat(flip_ud(flip_lr(vcat(x, flip_ud(x)))), flip_ud(flip_lr(vcat(x, flip_ud(x)))))"}
+{"task": "pos032", "kind": "positive", "program": "tile_v(rot90(transpose(x)))", "base_program": "vcat(transpose(flip_ud(transpose(x))), transpose(flip_ud(transpose(x))))"}
+{"task": "pos033", "kind": "positive", "program": "rot180(rot180(rot180(right_half(x))))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(flip_ud(flip_lr(right_half(x)))))))"}
+{"task": "pos034", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos035", "kind": "positive", "program": "tile_v(tile_h(x))", "base_program": "vcat(hcat(x, x), hcat(x, x))"}
+{"task": "pos036", "kind": "positive", "program": "rot90(tile_v(x))", "base_program": "transpose(flip_ud(vcat(x, x)))"}
+{"task": "pos037", "kind": "positive", "program": "rot90(tile_v(x))", "base_program": "transpose(flip_ud(vcat(x, x)))"}
+{"task": "pos038", "kind": "positive", "program": "tile_h(mirror_v(flip_ud(x)))", "base_program": "hcat(vcat(flip_ud(x), flip_ud(flip_ud(x))), vcat(flip_ud(x), flip_ud(flip_ud(x))))"}
+{"task": "pos039", "kind": "positive", "program": "tile_h(tile_v(x))", "base_program": "hcat(vcat(x, x), vcat(x, x))"}
+{"task": "pos040", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos041", "kind": "positive", "program": "tile_h(rot90(x))", "base_program": "hcat(transpose(flip_ud(x)), transpose(flip_ud(x)))"}
+{"task": "pos042", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos043", "kind": "positive", "program": "tile_v(rot180(mirror_h(top_half(x))))", "base_program": "vcat(flip_ud(flip_lr(hcat(top_half(x), flip_lr(top_half(x))))), flip_ud(flip_lr(hcat(top_half(x), flip_lr(top_half(x))))))"}
+{"task": "pos044", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos045", "kind": "positive", "program": "tile_v(top_half(x))", "base_program": "vcat(top_half(x), top_half(x))"}
+{"task": "pos046", "kind": "positive", "program": "rot90(tile_v(right_half(x)))", "base_program": "transpose(flip_ud(vcat(right_half(x), right_half(x))))"}
+{"task": "pos047", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos048", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos049", "kind": "positive", "program": "rot180(rot180(tile_h(x)))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(hcat(x, x)))))"}
+{"task": "pos050", "kind": "positive", "program": "rot90(mirror_h(x))", "base_program": "transpose(flip_ud(hcat(x, flip_lr(x))))"}
+{"task": "pos051", "kind": "positive", "program": "mirror_v(x)", "base_program": "vcat(x, flip_ud(x))"}
+{"task": "pos052", "kind": "positive", "program": "tile_v(tile_v(x))", "base_program": "vcat(vcat(x, x), vcat(x, x))"}
+{"task": "pos053", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos054", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos055", "kind": "positive", "program": "tile_h(rot180(x))", "base_program": "hcat(flip_ud(flip_lr(x)), flip_ud(flip_lr(x)))"}
+{"task": "pos056", "kind": "positive", "program": "tile_h(right_half(x))", "base_program": "hcat(right_half(x), right_half(x))"}
+{"task": "pos057", "kind": "positive", "program": "rot180(mirror_h(crop(x)))", "base_program": "flip_ud(flip_lr(hcat(crop(x), flip_lr(crop(x)))))"}
+{"task": "pos058", "kind": "positive", "program": "rot90(rot180(x))", "base_program": "transpose(flip_ud(flip_ud(flip_lr(x))))"}
+{"task": "pos059", "kind": "positive", "program": "tile_h(rot90(x))", "base_program": "hcat(transpose(flip_ud(x)), transpose(flip_ud(x)))"}
+{"task": "pos060", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos061", "kind": "positive", "program": "rot180(crop(x))", "base_program": "flip_ud(flip_lr(crop(x)))"}
+{"task": "pos062", "kind": "positive", "program": "rot180(mirror_v(top_half(x)))", "base_program": "flip_ud(flip_lr(vcat(top_half(x), flip_ud(top_half(x)))))"}
+{"task": "pos063", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos064", "kind": "positive", "program": "mirror_h(mirror_h(tile_v(x)))", "base_program": "hcat(hcat(vcat(x, x), flip_lr(vcat(x, x))), flip_lr(hcat(vcat(x, x), flip_lr(vcat(x, x)))))"}
+{"task": "pos065", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos066", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos067", "kind": "positive", "program": "tile_h(right_half(x))", "base_program": "hcat(right_half(x), right_half(x))"}
+{"task": "pos068", "kind": "positive", "program": "mirror_h(right_half(x))", "base_program": "hcat(right_half(x), flip_lr(right_half(x)))"}
+{"task": "pos069", "kind": "positive", "program": "rot180(rot90(x))", "base_program": "flip_ud(flip_lr(transpose(flip_ud(x))))"}
+{"task": "pos070", "kind": "positive", "program": "tile_h(rot180(x))", "base_program": "hcat(flip_ud(flip_lr(x)), flip_ud(flip_lr(x)))"}
+{"task": "pos071", "kind": "positive", "program": "tile_h(flip_lr(x))", "base_program": "hcat(flip_lr(x), flip_lr(x))"}
+{"task": "pos072", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos073", "kind": "positive", "program": "rot90(mirror_h(mirror_v(crop(x))))", "base_program": "transpose(flip_ud(hcat(vcat(crop(x), flip_ud(crop(x))), flip_lr(vcat(crop(x), flip_ud(crop(x)))))))"}
+{"task": "pos074", "kind": "positive", "program": "mirror_h(tile_v(x))", "base_program": "hcat(vcat(x, x), flip_lr(vcat(x, x)))"}
+{"task": "pos075", "kind": "positive", "program": "rot90(tile_v(mirror_h(bottom_half(x))))", "base_program": "transpose(flip_ud(vcat(hcat(bottom_half(x), flip_lr(bottom_half(x))), hcat(bottom_half(x), flip_lr(bottom_half(x))))))"}
+{"task": "pos076", "kind": "positive", "program": "rot180(mirror_v(rot90(x)))", "base_program": "flip_ud(flip_lr(vcat(transpose(flip_ud(x)), flip_ud(transpose(flip_ud(x))))))"}
+{"task": "pos077", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos078", "kind": "positive", "program": "rot90(rot180(tile_h(x)))", "base_program": "transpose(flip_ud(flip_ud(flip_lr(hcat(x, x)))))"}
+{"task": "pos079", "kind": "positive", "program": "tile_h(rot90(mirror_h(left_half(x))))", "base_program": "hcat(transpose(flip_ud(hcat(left_half(x), flip_lr(left_half(x))))), transpose(flip_ud(hcat(left_half(x), flip_lr(left_half(x))))))"}
+{"task": "pos080", "kind": "positive", "program": "tile_h(mirror_v(transpose(x)))", "base_program": "hcat(vcat(transpose(x), flip_ud(transpose(x))), vcat(transpose(x), flip_ud(transpose(x))))"}
+{"task": "pos081", "kind": "positive", "program": "mirror_h(right_half(x))", "base_program": "hcat(right_half(x), flip_lr(right_half(x)))"}
+{"task": "pos082", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos083", "kind": "positive", "program": "rot180(right_half(x))", "base_program": "flip_ud(flip_lr(right_half(x)))"}
+{"task": "pos084", "kind": "positive", "program": "rot180(flip_ud(x))", "base_program": "flip_ud(flip_lr(flip_ud(x)))"}
+{"task": "pos085", "kind": "positive", "program": "tile_h(tile_v(crop(x)))", "base_program": "hcat(vcat(crop(x), crop(x)), vcat(crop(x), crop(x)))"}
+{"task": "pos086", "kind": "positive", "program": "mirror_v(tile_v(transpose(x)))", "base_program": "vcat(vcat(transpose(x), transpose(x)), flip_ud(vcat(transpose(x), transpose(x))))"}
+{"task": "pos087", "kind": "positive", "program": "tile_h(tile_h(tile_v(x)))", "base_program": "hcat(hcat(vcat(x, x), vcat(x, x)), hcat(vcat(x, x), vcat(x, x)))"}
+{"task": "pos088", "kind": "positive", "program": "rot90(rot180(x))", "base_program": "transpose(flip_ud(flip_ud(flip_lr(x))))"}
+{"task": "pos089", "kind": "positive", "program": "tile_h(tile_v(rot90(bottom_half(x))))", "base_program": "hcat(vcat(transpose(flip_ud(bottom_half(x))), transpose(flip_ud(bottom_half(x)))), vcat(transpose(flip_ud(bottom_half(x))), transpose(flip_ud(bottom_half(x)))))"}
+{"task": "pos090", "kind": "positive", "program": "mirror_h(mirror_v(x))", "base_program": "hcat(vcat(x, flip_ud(x)), flip_lr(vcat(x, flip_ud(x))))"}
+{"task": "pos091", "kind": "positive", "program": "mirror_h(transpose(x))", "base_program": "hcat(transpose(x), flip_lr(transpose(x)))"}
+{"task": "pos092", "kind": "positive", "program": "rot180(tile_v(x))", "base_program": "flip_ud(flip_lr(vcat(x, x)))"}
+{"task": "pos093", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos094", "kind": "positive", "program": "tile_v(transpose(x))", "base_program": "vcat(transpose(x), transpose(x))"}
+{"task": "pos095", "kind": "positive", "program": "rot90(rot180(tile_h(x)))", "base_program": "transpose(flip_ud(flip_ud(flip_lr(hcat(x, x)))))"}
+{"task": "pos096", "kind": "positive", "program": "tile_v(top_half(x))", "base_program": "vcat(top_half(x), top_half(x))"}
+{"task": "pos097", "kind": "positive", "program": "rot180(tile_h(tile_h(upscale2(x))))", "base_program": "flip_ud(flip_lr(hcat(hcat(upscale2(x), upscale2(x)), hcat(upscale2(x), upscale2(x)))))"}
+{"task": "pos098", "kind": "positive", "program": "mirror_h(rot90(x))", "base_program": "hcat(transpose(flip_ud(x)), flip_lr(transpose(flip_ud(x))))"}
+{"task": "pos099", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos100", "kind": "positive", "program": "tile_h(tile_v(x))", "base_program": "hcat(vcat(x, x), vcat(x, x))"}
+{"task": "pos101", "kind": "positive", "program": "tile_h(transpose(x))", "base_program": "hcat(transpose(x), transpose(x))"}
+{"task": "pos102", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos103", "kind": "positive", "program": "mirror_v(tile_h(mirror_h(right_half(x))))", "base_program": "vcat(hcat(hcat(right_half(x), flip_lr(right_half(x))), hcat(right_half(x), flip_lr(right_half(x)))), flip_ud(hcat(hcat(right_half(x), flip_lr(right_half(x))), hcat(right_half(x), flip_lr(right_half(x))))))"}
+{"task": "pos104", "kind": "positive", "program": "rot90(mirror_v(upscale2(x)))", "base_program": "transpose(flip_ud(vcat(upscale2(x), flip_ud(upscale2(x)))))"}
+{"task": "pos105", "kind": "positive", "program": "mirror_h(rot90(left_half(x)))", "base_program": "hcat(transpose(flip_ud(left_half(x))), flip_lr(transpose(flip_ud(left_half(x)))))"}
+{"task": "pos106", "kind": "positive", "program": "mirror_h(rot90(top_half(x)))", "base_program": "hcat(transpose(flip_ud(top_half(x))), flip_lr(transpose(flip_ud(top_half(x)))))"}
+{"task": "pos107", "kind": "positive", "program": "rot90(tile_v(x))", "base_program": "transpose(flip_ud(vcat(x, x)))"}
+{"task": "pos108", "kind": "positive", "program": "rot90(tile_h(x))", "base_program": "transpose(flip_ud(hcat(x, x)))"}
+{"task": "pos109", "kind": "positive", "program": "tile_v(mirror_v(bottom_half(x)))", "base_program": "vcat(vcat(bottom_half(x), flip_ud(bottom_half(x))), vcat(bottom_half(x), flip_ud(bottom_half(x))))"}
+{"task": "pos110", "kind": "positive", "program": "tile_v(upscale2(x))", "base_program": "vcat(upscale2(x), upscale2(x))"}
+{"task": "pos111", "kind": "positive", "program": "tile_v(left_half(x))", "base_program": "vcat(left_half(x), left_half(x))"}
+{"task": "pos112", "kind": "positive", "program": "rot90(transpose(x))", "base_program": "transpose(flip_ud(transpose(x)))"}
+{"task": "pos113", "kind": "positive", "program": "tile_h(tile_v(x))", "base_program": "hcat(vcat(x, x), vcat(x, x))"}
+{"task": "pos114", "kind": "positive", "program": "rot90(mirror_h(mirror_v(crop(x))))", "base_program": "transpose(flip_ud(hcat(vcat(crop(x), flip_ud(crop(x))), flip_lr(vcat(crop(x), flip_ud(crop(x)))))))"}
+{"task": "pos115", "kind": "positive", "program": "rot180(tile_v(crop(x)))", "base_program": "flip_ud(flip_lr(vcat(crop(x), crop(x))))"}
+{"task": "pos116", "kind": "positive", "program": "rot180(rot180(mirror_h(crop(x))))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(hcat(crop(x), flip_lr(crop(x)))))))"}
+{"task": "pos117", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos118", "kind": "positive", "program": "mirror_h(rot90(top_half(x)))", "base_program": "hcat(transpose(flip_ud(top_half(x))), flip_lr(transpose(flip_ud(top_half(x)))))"}
+{"task": "pos119", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos120", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos121", "kind": "positive", "program": "tile_h(rot90(rot90(x)))", "base_program": "hcat(transpose(flip_ud(transpose(flip_ud(x)))), transpose(flip_ud(transpose(flip_ud(x)))))"}
+{"task": "pos122", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos123", "kind": "positive", "program": "rot180(tile_h(x))", "base_program": "flip_ud(flip_lr(hcat(x, x)))"}
+{"task": "pos124", "kind": "positive", "program": "tile_v(right_half(x))", "base_program": "vcat(right_half(x), right_half(x))"}
+{"task": "pos125", "kind": "positive", "program": "mirror_v(crop(x))", "base_program": "vcat(crop(x), flip_ud(crop(x)))"}
+{"task": "pos126", "kind": "positive", "program": "tile_h(mirror_v(right_half(x)))", "base_program": "hcat(vcat(right_half(x), flip_ud(right_half(x))), vcat(right_half(x), flip_ud(right_half(x))))"}
+{"task": "pos127", "kind": "positive", "program": "tile_h(right_half(x))", "base_program": "hcat(right_half(x), right_half(x))"}
+{"task": "pos128", "kind": "positive", "program": "mirror_v(rot90(bottom_half(x)))", "base_program": "vcat(transpose(flip_ud(bottom_half(x))), flip_ud(transpose(flip_ud(bottom_half(x)))))"}
+{"task": "pos129", "kind": "positive", "program": "rot180(rot90(flip_ud(x)))", "base_program": "flip_ud(flip_lr(transpose(flip_ud(flip_ud(x)))))"}
+{"task": "pos130", "kind": "positive", "program": "mirror_v(rot90(rot90(top_half(x))))", "base_program": "vcat(transpose(flip_ud(transpose(flip_ud(top_half(x))))), flip_ud(transpose(flip_ud(transpose(flip_ud(top_half(x)))))))"}
+{"task": "pos131", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos132", "kind": "positive", "program": "rot90(mirror_h(x))", "base_program": "transpose(flip_ud(hcat(x, flip_lr(x))))"}
+{"task": "pos133", "kind": "positive", "program": "rot180(tile_h(rot180(x)))", "base_program": "flip_ud(flip_lr(hcat(flip_ud(flip_lr(x)), flip_ud(flip_lr(x)))))"}
+{"task": "pos134", "kind": "positive", "program": "tile_v(mirror_h(x))", "base_program": "vcat(hcat(x, flip_lr(x)), hcat(x, flip_lr(x)))"}
+{"task": "pos135", "kind": "positive", "program": "rot180(flip_ud(x))", "base_program": "flip_ud(flip_lr(flip_ud(x)))"}
+{"task": "pos136", "kind": "positive", "program": "rot180(crop(x))", "base_program": "flip_ud(flip_lr(crop(x)))"}
+{"task": "pos137", "kind": "positive", "program": "rot180(top_half(x))", "base_program": "flip_ud(flip_lr(top_half(x)))"}
+{"task": "pos138", "kind": "positive", "program": "mirror_h(rot90(tile_h(flip_lr(x))))", "base_program": "hcat(transpose(flip_ud(hcat(flip_lr(x), flip_lr(x)))), flip_lr(transpose(flip_ud(hcat(flip_lr(x), flip_lr(x))))))"}
+{"task": "pos139", "kind": "positive", "program": "rot90(mirror_v(bottom_half(x)))", "base_program": "transpose(flip_ud(vcat(bottom_half(x), flip_ud(bottom_half(x)))))"}
+{"task": "pos140", "kind": "positive", "program": "mirror_v(mirror_h(mirror_v(transpose(x))))", "base_program": "vcat(hcat(vcat(transpose(x), flip_ud(transpose(x))), flip_lr(vcat(transpose(x), flip_ud(transpose(x))))), flip_ud(hcat(vcat(transpose(x), flip_ud(transpose(x))), flip_lr(vcat(transpose(x), flip_ud(transpose(x)))))))"}
+{"task": "pos141", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos142", "kind": "positive", "program": "rot90(bottom_half(x))", "base_program": "transpose(flip_ud(bottom_half(x)))"}
+{"task": "pos143", "kind": "positive", "program": "mirror_v(mirror_h(top_half(x)))", "base_program": "vcat(hcat(top_half(x), flip_lr(top_half(x))), flip_ud(hcat(top_half(x), flip_lr(top_half(x)))))"}
+{"task": "pos144", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos145", "kind": "positive", "program": "tile_v(rot90(tile_v(crop(x))))", "base_program": "vcat(transpose(flip_ud(vcat(crop(x), crop(x)))), transpose(flip_ud(vcat(crop(x), crop(x)))))"}
+{"task": "pos146", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos147", "kind": "positive", "program": "rot90(mirror_h(tile_h(flip_ud(x))))", "base_program": "transpose(flip_ud(hcat(hcat(flip_ud(x), flip_ud(x)), flip_lr(hcat(flip_ud(x), flip_ud(x))))))"}
+{"task": "pos148", "kind": "positive", "program": "rot90(rot90(transpose(x)))", "base_program": "transpose(flip_ud(transpose(flip_ud(transpose(x)))))"}
+{"task": "pos149", "kind": "positive", "program": "mirror_h(tile_h(x))", "base_program": "hcat(hcat(x, x), flip_lr(hcat(x, x)))"}
+{"task": "pos150", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos151", "kind": "positive", "program": "mirror_h(mirror_v(bottom_half(x)))", "base_program": "hcat(vcat(bottom_half(x), flip_ud(bottom_half(x))), flip_lr(vcat(bottom_half(x), flip_ud(bottom_half(x)))))"}
+{"task": "pos152", "kind": "positive", "program": "rot180(tile_h(flip_lr(x)))", "base_program": "flip_ud(flip_lr(hcat(flip_lr(x), flip_lr(x))))"}
+{"task": "pos153", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos154", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos155", "kind": "positive", "program": "mirror_h(x)", "base_program": "hcat(x, flip_lr(x))"}
+{"task": "pos156", "kind": "positive", "program": "mirror_v(mirror_h(rot180(flip_ud(x))))", "base_program": "vcat(hcat(flip_ud(flip_lr(flip_ud(x))), flip_lr(flip_ud(flip_lr(flip_ud(x))))), flip_ud(hcat(flip_ud(flip_lr(flip_ud(x))), flip_lr(flip_ud(flip_lr(flip_ud(x)))))))"}
+{"task": "pos157", "kind": "positive", "program": "rot180(tile_h(rot180(x)))", "base_program": "flip_ud(flip_lr(hcat(flip_ud(flip_lr(x)), flip_ud(flip_lr(x)))))"}
+{"task": "pos158", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos159", "kind": "positive", "program": "rot180(rot90(rot180(right_half(x))))", "base_program": "flip_ud(flip_lr(transpose(flip_ud(flip_ud(flip_lr(right_half(x)))))))"}
+{"task": "pos160", "kind": "positive", "program": "mirror_v(flip_lr(x))", "base_program": "vcat(flip_lr(x), flip_ud(flip_lr(x)))"}
+{"task": "pos161", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos162", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos163", "kind": "positive", "program": "tile_v(mirror_v(tile_h(flip_lr(x))))", "base_program": "vcat(vcat(hcat(flip_lr(x), flip_lr(x)), flip_ud(hcat(flip_lr(x), flip_lr(x)))), vcat(hcat(flip_lr(x), flip_lr(x)), flip_ud(hcat(flip_lr(x), flip_lr(x)))))"}
+{"task": "pos164", "kind": "positive", "program": "mirror_v(bottom_half(x))", "base_program": "vcat(bottom_half(x), flip_ud(bottom_half(x)))"}
+{"task": "pos165", "kind": "positive", "program": "mirror_h(mirror_v(mirror_v(top_half(x))))", "base_program": "hcat(vcat(vcat(top_half(x), flip_ud(top_half(x))), flip_ud(vcat(top_half(x), flip_ud(top_half(x))))), flip_lr(vcat(vcat(top_half(x), flip_ud(top_half(x))), flip_ud(vcat(top_half(x), flip_ud(top_half(x)))))))"}
+{"task": "pos166", "kind": "positive", "program": "rot180(right_half(x))", "base_program": "flip_ud(flip_lr(right_half(x)))"}
+{"task": "pos167", "kind": "positive", "program": "mirror_v(x)", "base_program": "vcat(x, flip_ud(x))"}
+{"task": "pos168", "kind": "positive", "program": "rot90(tile_v(rot90(crop(x))))", "base_program": "transpose(flip_ud(vcat(transpose(flip_ud(crop(x))), transpose(flip_ud(crop(x))))))"}
+{"task": "pos169", "kind": "positive", "program": "tile_v(x)", "base_program": "vcat(x, x)"}
+{"task": "pos170", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos171", "kind": "positive", "program": "tile_v(rot180(upscale2(x)))", "base_program": "vcat(flip_ud(flip_lr(upscale2(x))), flip_ud(flip_lr(upscale2(x))))"}
+{"task": "pos172", "kind": "positive", "program": "tile_h(rot90(tile_v(right_half(x))))", "base_program": "hcat(transpose(flip_ud(vcat(right_half(x), right_half(x)))), transpose(flip_ud(vcat(right_half(x), right_half(x)))))"}
+{"task": "pos173", "kind": "positive", "program": "tile_h(rot90(rot90(transpose(x))))", "base_program": "hcat(transpose(flip_ud(transpose(flip_ud(transpose(x))))), transpose(flip_ud(transpose(flip_ud(transpose(x))))))"}
+{"task": "pos174", "kind": "positive", "program": "rot90(x)", "base_program": "transpose(flip_ud(x))"}
+{"task": "pos175", "kind": "positive", "program": "rot90(rot180(x))", "base_program": "transpose(flip_ud(flip_ud(flip_lr(x))))"}
+{"task": "pos176", "kind": "positive", "program": "rot180(rot180(tile_v(x)))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(vcat(x, x)))))"}
+{"task": "pos177", "kind": "positive", "program": "rot180(mirror_v(rot180(x)))", "base_program": "flip_ud(flip_lr(vcat(flip_ud(flip_lr(x)), flip_ud(flip_ud(flip_lr(x))))))"}
+{"task": "pos178", "kind": "positive", "program": "mirror_v(tile_v(bottom_half(x)))", "base_program": "vcat(vcat(bottom_half(x), bottom_half(x)), flip_ud(vcat(bottom_half(x), bottom_half(x))))"}
+{"task": "pos179", "kind": "positive", "program": "rot90(transpose(x))", "base_program": "transpose(flip_ud(transpose(x)))"}
+{"task": "pos180", "kind": "positive", "program": "rot90(tile_v(tile_h(x)))", "base_program": "transpose(flip_ud(vcat(hcat(x, x), hcat(x, x))))"}
+{"task": "pos181", "kind": "positive", "program": "rot180(x)", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "pos182", "kind": "positive", "program": "mirror_h(rot90(top_half(x)))", "base_program": "hcat(transpose(flip_ud(top_half(x))), flip_lr(transpose(flip_ud(top_half(x)))))"}
+{"task": "pos183", "kind": "positive", "program": "mirror_v(mirror_h(x))", "base_program": "vcat(hcat(x, flip_lr(x)), flip_ud(hcat(x, flip_lr(x))))"}
+{"task": "pos184", "kind": "positive", "program": "mirror_v(crop(x))", "base_program": "vcat(crop(x), flip_ud(crop(x)))"}
+{"task": "pos185", "kind": "positive", "program": "mirror_v(mirror_v(transpose(x)))", "base_program": "vcat(vcat(transpose(x), flip_ud(transpose(x))), flip_ud(vcat(transpose(x), flip_ud(transpose(x)))))"}
+{"task": "pos186", "kind": "positive", "program": "mirror_v(crop(x))", "base_program": "vcat(crop(x), flip_ud(crop(x)))"}
+{"task": "pos187", "kind": "positive", "program": "mirror_v(rot90(right_half(x)))", "base_program": "vcat(transpose(flip_ud(right_half(x))), flip_ud(transpose(flip_ud(right_half(x)))))"}
+{"task": "pos188", "kind": "positive", "program": "tile_v(flip_ud(x))", "base_program": "vcat(flip_ud(x), flip_ud(x))"}
+{"task": "pos189", "kind": "positive", "program": "rot180(rot180(tile_v(flip_lr(x))))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(vcat(flip_lr(x), flip_lr(x))))))"}
+{"task": "pos190", "kind": "positive", "program": "tile_h(rot180(upscale2(x)))", "base_program": "hcat(flip_ud(flip_lr(upscale2(x))), flip_ud(flip_lr(upscale2(x))))"}
+{"task": "pos191", "kind": "positive", "program": "mirror_v(rot180(tile_h(x)))", "base_program": "vcat(flip_ud(flip_lr(hcat(x, x))), flip_ud(flip_ud(flip_lr(hcat(x, x)))))"}
+{"task": "pos192", "kind": "positive", "program": "rot180(rot180(flip_lr(x)))", "base_program": "flip_ud(flip_lr(flip_ud(flip_lr(flip_lr(x)))))"}
+{"task": "pos193", "kind": "positive", "program": "tile_h(x)", "base_program": "hcat(x, x)"}
+{"task": "pos194", "kind": "positive", "program": "mirror_v(x)", "base_program": "vcat(x, flip_ud(x))"}
+{"task": "pos195", "kind": "positive", "program": "rot90(tile_v(mirror_h(x)))", "base_program": "transpose(flip_ud(vcat(hcat(x, flip_lr(x)), hcat(x, flip_lr(x)))))"}
+{"task": "pos196", "kind": "positive", "program": "rot90(upscale2(x))", "base_program": "transpose(flip_ud(upscale2(x)))"}
+{"task": "pos197", "kind": "positive", "program": "tile_v(mirror_h(x))", "base_program": "vcat(hcat(x, flip_lr(x)), hcat(x, flip_lr(x)))"}
+{"task": "pos198", "kind": "positive", "program": "rot180(crop(x))", "base_program": "flip_ud(flip_lr(crop(x)))"}
+{"task": "pos199", "kind": "positive", "program": "mirror_v(x)", "base_program": "vcat(x, flip_ud(x))"}
+{"task": "neg000", "kind": "negative", "program": "transpose(top_half(flip_lr(upscale2(flip_ud(x)))))", "base_program": "transpose(top_half(flip_lr(upscale2(flip_ud(x)))))"}
+{"task": "neg001", "kind": "negative", "program": "transpose(bottom_half(left_half(x)))", "base_program": "transpose(bottom_half(left_half(x)))"}
+{"task": "neg002", "kind": "negative", "program": "flip_lr(top_half(right_half(bottom_half(x))))", "base_program": "flip_lr(top_half(right_half(bottom_half(x))))"}
+{"task": "neg003", "kind": "negative", "program": "crop(top_half(right_half(x)))", "base_program": "crop(top_half(right_half(x)))"}
+{"task": "neg004", "kind": "negative", "program": "flip_lr(right_half(bottom_half(crop(transpose(x)))))", "base_program": "flip_lr(right_half(bottom_half(crop(transpose(x)))))"}
+{"task": "neg005", "kind": "negative", "program": "flip_lr(transpose(upscale2(left_half(x))))", "base_program": "flip_lr(transpose(upscale2(left_half(x))))"}
+{"task": "neg006", "kind": "negative", "program": "bottom_half(crop(flip_ud(right_half(bottom_half(x)))))", "base_program": "bottom_half(crop(flip_ud(right_half(bottom_half(x)))))"}
+{"task": "neg007", "kind": "negative", "program": "crop(flip_lr(x))", "base_program": "crop(flip_lr(x))"}
+{"task": "neg008", "kind": "negative", "program": "bottom_half(top_half(flip_lr(x)))", "base_program": "bottom_half(top_half(flip_lr(x)))"}
+{"task": "neg009", "kind": "negative", "program": "flip_lr(vcat(top_half(x), x))", "base_program": "flip_lr(vcat(top_half(x), x))"}
+{"task": "neg010", "kind": "negative", "program": "upscale2(crop(x))", "base_program": "upscale2(crop(x))"}
+{"task": "neg011", "kind": "negative", "program": "upscale2(flip_ud(x))", "base_program": "upscale2(flip_ud(x))"}
+{"task": "neg012", "kind": "negative", "program": "flip_lr(transpose(transpose(x)))", "base_program": "flip_lr(transpose(transpose(x)))"}
+{"task": "neg013", "kind": "negative", "program": "flip_ud(left_half(flip_lr(flip_lr(x))))", "base_program": "flip_ud(left_half(flip_lr(flip_lr(x))))"}
+{"task": "neg014", "kind": "negative", "program": "transpose(top_half(x))", "base_program": "transpose(top_half(x))"}
+{"task": "neg015", "kind": "negative", "program": "right_half(bottom_half(right_half(crop(x))))", "base_program": "right_half(bottom_half(right_half(crop(x))))"}
+{"task": "neg016", "kind": "negative", "program": "upscale2(bottom_half(x))", "base_program": "upscale2(bottom_half(x))"}
+{"task": "neg017", "kind": "negative", "program": "left_half(bottom_half(x))", "base_program": "left_half(bottom_half(x))"}
+{"task": "neg018", "kind": "negative", "program": "flip_lr(right_half(left_half(flip_ud(x))))", "base_program": "flip_lr(right_half(left_half(flip_ud(x))))"}
+{"task": "neg019", "kind": "negative", "program": "left_half(transpose(crop(bottom_half(x))))", "base_program": "left_half(transpose(crop(bottom_half(x))))"}
+{"task": "neg020", "kind": "negative", "program": "upscale2(right_half(flip_ud(right_half(x))))", "base_program": "upscale2(right_half(flip_ud(right_half(x))))"}
+{"task": "neg021", "kind": "negative", "program": "upscale2(left_half(left_half(x)))", "base_program": "upscale2(left_half(left_half(x)))"}
+{"task": "neg022", "kind": "negative", "program": "transpose(transpose(bottom_half(x)))", "base_program": "transpose(transpose(bottom_half(x)))"}
+{"task": "neg023", "kind": "negative", "program": "left_half(flip_ud(upscale2(top_half(x))))", "base_program": "left_half(flip_ud(upscale2(top_half(x))))"}
+{"task": "neg024", "kind": "negative", "program": "right_half(transpose(transpose(upscale2(x))))", "base_program": "right_half(transpose(transpose(upscale2(x))))"}
+{"task": "neg025", "kind": "negative", "program": "transpose(bottom_half(x))", "base_program": "transpose(bottom_half(x))"}
+{"task": "neg026", "kind": "negative", "program": "left_half(flip_lr(x))", "base_program": "left_half(flip_lr(x))"}
+{"task": "neg027", "kind": "negative", "program": "transpose(top_half(x))", "base_program": "transpose(top_half(x))"}
+{"task": "neg028", "kind": "negative", "program": "right_half(bottom_half(right_half(bottom_half(x))))", "base_program": "right_half(bottom_half(right_half(bottom_half(x))))"}
+{"task": "neg029", "kind": "negative", "program": "right_half(flip_ud(bottom_half(flip_ud(crop(x)))))", "base_program": "right_half(flip_ud(bottom_half(flip_ud(crop(x)))))"}
+{"task": "neg030", "kind": "negative", "program": "transpose(flip_ud(left_half(transpose(x))))", "base_program": "transpose(flip_ud(left_half(transpose(x))))"}
+{"task": "neg031", "kind": "negative", "program": "flip_ud(bottom_half(transpose(x)))", "base_program": "flip_ud(bottom_half(transpose(x)))"}
+{"task": "neg032", "kind": "negative", "program": "right_half(crop(transpose(x)))", "base_program": "right_half(crop(transpose(x)))"}
+{"task": "neg033", "kind": "negative", "program": "flip_lr(transpose(x))", "base_program": "flip_lr(transpose(x))"}
+{"task": "neg034", "kind": "negative", "program": "flip_lr(crop(x))", "base_program": "flip_lr(crop(x))"}
+{"task": "neg035", "kind": "negative", "program": "flip_lr(flip_lr(top_half(x)))", "base_program": "flip_lr(flip_lr(top_half(x)))"}
+{"task": "neg036", "kind": "negative", "program": "top_half(flip_ud(flip_ud(x)))", "base_program": "top_half(flip_ud(flip_ud(x)))"}
+{"task": "neg037", "kind": "negative", "program": "top_half(transpose(upscale2(crop(right_half(x)))))", "base_program": "top_half(transpose(upscale2(crop(right_half(x)))))"}
+{"task": "neg038", "kind": "negative", "program": "flip_ud(crop(flip_ud(top_half(top_half(x)))))", "base_program": "flip_ud(crop(flip_ud(top_half(top_half(x)))))"}
+{"task": "neg039", "kind": "negative", "program": "flip_lr(crop(x))", "base_program": "flip_lr(crop(x))"}
+{"task": "neg040", "kind": "negative", "program": "crop(right_half(top_half(x)))", "base_program": "crop(right_half(top_half(x)))"}
+{"task": "neg041", "kind": "negative", "program": "top_half(flip_ud(x))", "base_program": "top_half(flip_ud(x))"}
+{"task": "neg042", "kind": "negative", "program": "bottom_half(flip_ud(crop(x)))", "base_program": "bottom_half(flip_ud(crop(x)))"}
+{"task": "neg043", "kind": "negative", "program": "top_half(right_half(top_half(left_half(x))))", "base_program": "top_half(right_half(top_half(left_half(x))))"}
+{"task": "neg044", "kind": "negative", "program": "right_half(flip_ud(flip_ud(transpose(x))))", "base_program": "right_half(flip_ud(flip_ud(transpose(x))))"}
+{"task": "neg045", "kind": "negative", "program": "right_half(bottom_half(bottom_half(x)))", "base_program": "right_half(bottom_half(bottom_half(x)))"}
+{"task": "neg046", "kind": "negative", "program": "upscale2(top_half(x))", "base_program": "upscale2(top_half(x))"}
+{"task": "neg047", "kind": "negative", "program": "transpose(crop(flip_lr(top_half(x))))", "base_program": "transpose(crop(flip_lr(top_half(x))))"}
+{"task": "neg048", "kind": "negative", "program": "bottom_half(transpose(x))", "base_program": "bottom_half(transpose(x))"}
+{"task": "neg049", "kind": "negative", "program": "flip_ud(bottom_half(upscale2(x)))", "base_program": "flip_ud(bottom_half(upscale2(x)))"}
+{"task": "neg050", "kind": "negative", "program": "upscale2(right_half(x))", "base_program": "upscale2(right_half(x))"}
+{"task": "neg051", "kind": "negative", "program": "upscale2(left_half(top_half(x)))", "base_program": "upscale2(left_half(top_half(x)))"}
+{"task": "neg052", "kind": "negative", "program": "left_half(upscale2(left_half(x)))", "base_program": "left_half(upscale2(left_half(x)))"}
+{"task": "neg053", "kind": "negative", "program": "top_half(flip_lr(x))", "base_program": "top_half(flip_lr(x))"}
+{"task": "neg054", "kind": "negative", "program": "flip_lr(top_half(crop(x)))", "base_program": "flip_lr(top_half(crop(x)))"}
+{"task": "neg055", "kind": "negative", "program": "flip_lr(flip_lr(top_half(x)))", "base_program": "flip_lr(flip_lr(top_half(x)))"}
+{"task": "neg056", "kind": "negative", "program": "flip_lr(crop(flip_ud(x)))", "base_program": "flip_lr(crop(flip_ud(x)))"}
+{"task": "neg057", "kind": "negative", "program": "right_half(top_half(top_half(x)))", "base_program": "right_half(top_half(top_half(x)))"}
+{"task": "neg058", "kind": "negative", "program": "left_half(overlay(x, flip_lr(x)))", "base_program": "left_half(overlay(x, flip_lr(x)))"}
+{"task": "neg059", "kind": "negative", "program": "transpose(flip_lr(bottom_half(transpose(right_half(x)))))", "base_program": "transpose(flip_lr(bottom_half(transpose(right_half(x)))))"}
+{"task": "neg060", "kind": "negative", "program": "crop(right_half(x))", "base_program": "crop(right_half(x))"}
+{"task": "neg061", "kind": "negative", "program": "bottom_half(right_half(flip_ud(x)))", "base_program": "bottom_half(right_half(flip_ud(x)))"}
+{"task": "neg062", "kind": "negative", "program": "flip_lr(flip_ud(upscale2(crop(right_half(x)))))", "base_program": "flip_lr(flip_ud(upscale2(crop(right_half(x)))))"}
+{"task": "neg063", "kind": "negative", "program": "top_half(transpose(top_half(x)))", "base_program": "top_half(transpose(top_half(x)))"}
+{"task": "neg064", "kind": "negative", "program": "left_half(top_half(transpose(upscale2(crop(x)))))", "base_program": "left_half(top_half(transpose(upscale2(crop(x)))))"}
+{"task": "neg065", "kind": "negative", "program": "transpose(flip_ud(x))", "base_program": "transpose(flip_ud(x))"}
+{"task": "neg066", "kind": "negative", "program": "bottom_half(transpose(right_half(x)))", "base_program": "bottom_half(transpose(right_half(x)))"}
+{"task": "neg067", "kind": "negative", "program": "transpose(bottom_half(x))", "base_program": "transpose(bottom_half(x))"}
+{"task": "neg068", "kind": "negative", "program": "flip_lr(top_half(left_half(right_half(upscale2(x)))))", "base_program": "flip_lr(top_half(left_half(right_half(upscale2(x)))))"}
+{"task": "neg069", "kind": "negative", "program": "left_half(crop(x))", "base_program": "left_half(crop(x))"}
+{"task": "neg070", "kind": "negative", "program": "flip_ud(left_half(left_half(top_half(flip_lr(x)))))", "base_program": "flip_ud(left_half(left_half(top_half(flip_lr(x)))))"}
+{"task": "neg071", "kind": "negative", "program": "top_half(right_half(bottom_half(x)))", "base_program": "top_half(right_half(bottom_half(x)))"}
+{"task": "neg072", "kind": "negative", "program": "transpose(right_half(x))", "base_program": "transpose(right_half(x))"}
+{"task": "neg073", "kind": "negative", "program": "left_half(top_half(top_half(right_half(top_half(x)))))", "base_program": "left_half(top_half(top_half(right_half(top_half(x)))))"}
+{"task": "neg074", "kind": "negative", "program": "upscale2(flip_lr(transpose(x)))", "base_program": "upscale2(flip_lr(transpose(x)))"}
+{"task": "neg075", "kind": "negative", "program": "flip_lr(bottom_half(right_half(top_half(flip_lr(x)))))", "base_program": "flip_lr(bottom_half(right_half(top_half(flip_lr(x)))))"}
+{"task": "neg076", "kind": "negative", "program": "hcat(x, x)", "base_program": "hcat(x, x)"}
+{"task": "neg077", "kind": "negative", "program": "flip_ud(flip_ud(bottom_half(flip_ud(x))))", "base_program": "flip_ud(flip_ud(bottom_half(flip_ud(x))))"}
+{"task": "neg078", "kind": "negative", "program": "right_half(crop(flip_ud(crop(x))))", "base_program": "right_half(crop(flip_ud(crop(x))))"}
+{"task": "neg079", "kind": "negative", "program": "left_half(bottom_half(x))", "base_program": "left_half(bottom_half(x))"}
+{"task": "neg080", "kind": "negative", "program": "bottom_half(bottom_half(crop(x)))", "base_program": "bottom_half(bottom_half(crop(x)))"}
+{"task": "neg081", "kind": "negative", "program": "flip_ud(transpose(x))", "base_program": "flip_ud(transpose(x))"}
+{"task": "neg082", "kind": "negative", "program": "flip_ud(left_half(x))", "base_program": "flip_ud(left_half(x))"}
+{"task": "neg083", "kind": "negative", "program": "transpose(upscale2(flip_lr(right_half(x))))", "base_program": "transpose(upscale2(flip_lr(right_half(x))))"}
+{"task": "neg084", "kind": "negative", "program": "transpose(crop(flip_ud(flip_ud(x))))", "base_program": "transpose(crop(flip_ud(flip_ud(x))))"}
+{"task": "neg085", "kind": "negative", "program": "flip_ud(flip_ud(flip_lr(upscale2(x))))", "base_program": "flip_ud(flip_ud(flip_lr(upscale2(x))))"}
+{"task": "neg086", "kind": "negative", "program": "bottom_half(bottom_half(top_half(transpose(x))))", "base_program": "bottom_half(bottom_half(top_half(transpose(x))))"}
+{"task": "neg087", "kind": "negative", "program": "transpose(bottom_half(x))", "base_program": "transpose(bottom_half(x))"}
+{"task": "neg088", "kind": "negative", "program": "top_half(flip_lr(upscale2(right_half(x))))", "base_program": "top_half(flip_lr(upscale2(right_half(x))))"}
+{"task": "neg089", "kind": "negative", "program": "left_half(flip_ud(x))", "base_program": "left_half(flip_ud(x))"}
+{"task": "neg090", "kind": "negative", "program": "bottom_half(upscale2(x))", "base_program": "bottom_half(upscale2(x))"}
+{"task": "neg091", "kind": "negative", "program": "flip_ud(left_half(crop(crop(bottom_half(x)))))", "base_program": "flip_ud(left_half(crop(crop(bottom_half(x)))))"}
+{"task": "neg092", "kind": "negative", "program": "top_half(crop(x))", "base_program": "top_half(crop(x))"}
+{"task": "neg093", "kind": "negative", "program": "crop(top_half(x))", "base_program": "crop(top_half(x))"}
+{"task": "neg094", "kind": "negative", "program": "upscale2(top_half(bottom_half(flip_lr(x))))", "base_program": "upscale2(top_half(bottom_half(flip_lr(x))))"}
+{"task": "neg095", "kind": "negative", "program": "hcat(top_half(x), top_half(x))", "base_program": "hcat(top_half(x), top_half(x))"}
+{"task": "neg096", "kind": "negative", "program": "top_half(bottom_half(x))", "base_program": "top_half(bottom_half(x))"}
+{"task": "neg097", "kind": "negative", "program": "crop(flip_ud(upscale2(flip_lr(left_half(x)))))", "base_program": "crop(flip_ud(upscale2(flip_lr(left_half(x)))))"}
+{"task": "neg098", "kind": "negative", "program": "upscale2(transpose(left_half(x)))", "base_program": "upscale2(transpose(left_half(x)))"}
+{"task": "neg099", "kind": "negative", "program": "bottom_half(right_half(x))", "base_program": "bottom_half(right_half(x))"}
+{"task": "neg100", "kind": "negative", "program": "flip_lr(top_half(bottom_half(flip_lr(x))))", "base_program": "flip_lr(top_half(bottom_half(flip_lr(x))))"}
+{"task": "neg101", "kind": "negative", "program": "right_half(crop(top_half(x)))", "base_program": "right_half(crop(top_half(x)))"}
+{"task": "neg102", "kind": "negative", "program": "transpose(flip_lr(x))", "base_program": "transpose(flip_lr(x))"}
+{"task": "neg103", "kind": "negative", "program": "crop(right_half(top_half(flip_lr(x))))", "base_program": "crop(right_half(top_half(flip_lr(x))))"}
+{"task": "neg104", "kind": "negative", "program": "crop(left_half(flip_lr(x)))", "base_program": "crop(left_half(flip_lr(x)))"}
+{"task": "neg105", "kind": "negative", "program": "flip_lr(top_half(flip_ud(crop(x))))", "base_program": "flip_lr(top_half(flip_ud(crop(x))))"}
+{"task": "neg106", "kind": "negative", "program": "flip_lr(bottom_half(flip_ud(flip_ud(flip_ud(x)))))", "base_program": "flip_lr(bottom_half(flip_ud(flip_ud(flip_ud(x)))))"}
+{"task": "neg107", "kind": "negative", "program": "crop(crop(x))", "base_program": "crop(crop(x))"}
+{"task": "neg108", "kind": "negative", "program": "transpose(crop(top_half(upscale2(x))))", "base_program": "transpose(crop(top_half(upscale2(x))))"}
+{"task": "neg109", "kind": "negative", "program": "crop(flip_ud(right_half(vcat(x, x))))", "base_program": "crop(flip_ud(right_half(vcat(x, x))))"}
+{"task": "neg110", "kind": "negative", "program": "flip_ud(bottom_half(crop(x)))", "base_program": "flip_ud(bottom_half(crop(x)))"}
+{"task": "neg111", "kind": "negative", "program": "right_half(transpose(x))", "base_program": "right_half(transpose(x))"}
+{"task": "neg112", "kind": "negative", "program": "upscale2(right_half(x))", "base_program": "upscale2(right_half(x))"}
+{"task": "neg113", "kind": "negative", "program": "crop(upscale2(top_half(x)))", "base_program": "crop(upscale2(top_half(x)))"}
+{"task": "neg114", "kind": "negative", "program": "flip_lr(crop(x))", "base_program": "flip_lr(crop(x))"}
+{"task": "neg115", "kind": "negative", "program": "vcat(transpose(x), bottom_half(x))", "base_program": "vcat(transpose(x), bottom_half(x))"}
+{"task": "neg116", "kind": "negative", "program": "right_half(hcat(transpose(x), flip_ud(x)))", "base_program": "right_half(hcat(transpose(x), flip_ud(x)))"}
+{"task": "neg117", "kind": "negative", "program": "vcat(x, x)", "base_program": "vcat(x, x)"}
+{"task": "neg118", "kind": "negative", "program": "flip_ud(flip_lr(right_half(flip_lr(right_half(x)))))", "base_program": "flip_ud(flip_lr(right_half(flip_lr(right_half(x)))))"}
+{"task": "neg119", "kind": "negative", "program": "right_half(bottom_half(x))", "base_program": "right_half(bottom_half(x))"}
+{"task": "neg120", "kind": "negative", "program": "left_half(upscale2(flip_lr(top_half(left_half(x)))))", "base_program": "left_half(upscale2(flip_lr(top_half(left_half(x)))))"}
+{"task": "neg121", "kind": "negative", "program": "flip_ud(bottom_half(x))", "base_program": "flip_ud(bottom_half(x))"}
+{"task": "neg122", "kind": "negative", "program": "upscale2(crop(x))", "base_program": "upscale2(crop(x))"}
+{"task": "neg123", "kind": "negative", "program": "transpose(right_half(right_half(x)))", "base_program": "transpose(right_half(right_half(x)))"}
+{"task": "neg124", "kind": "negative", "program": "right_half(transpose(crop(x)))", "base_program": "right_half(transpose(crop(x)))"}
+{"task": "neg125", "kind": "negative", "program": "flip_ud(bottom_half(flip_lr(flip_lr(x))))", "base_program": "flip_ud(bottom_half(flip_lr(flip_lr(x))))"}
+{"task": "neg126", "kind": "negative", "program": "flip_ud(crop(right_half(left_half(upscale2(x)))))", "base_program": "flip_ud(crop(right_half(left_half(upscale2(x)))))"}
+{"task": "neg127", "kind": "negative", "program": "right_half(top_half(right_half(crop(flip_lr(x)))))", "base_program": "right_half(top_half(right_half(crop(flip_lr(x)))))"}
+{"task": "neg128", "kind": "negative", "program": "flip_ud(upscale2(transpose(crop(x))))", "base_program": "flip_ud(upscale2(transpose(crop(x))))"}
+{"task": "neg129", "kind": "negative", "program": "flip_ud(flip_ud(flip_ud(left_half(bottom_half(x)))))", "base_program": "flip_ud(flip_ud(flip_ud(left_half(bottom_half(x)))))"}
+{"task": "neg130", "kind": "negative", "program": "bottom_half(upscale2(crop(crop(flip_lr(x)))))", "base_program": "bottom_half(upscale2(crop(crop(flip_lr(x)))))"}
+{"task": "neg131", "kind": "negative", "program": "left_half(right_half(x))", "base_program": "left_half(right_half(x))"}
+{"task": "neg132", "kind": "negative", "program": "upscale2(right_half(top_half(x)))", "base_program": "upscale2(right_half(top_half(x)))"}
+{"task": "neg133", "kind": "negative", "program": "flip_ud(flip_lr(x))", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "neg134", "kind": "negative", "program": "crop(top_half(crop(x)))", "base_program": "crop(top_half(crop(x)))"}
+{"task": "neg135", "kind": "negative", "program": "flip_ud(flip_lr(x))", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "neg136", "kind": "negative", "program": "flip_ud(left_half(x))", "base_program": "flip_ud(left_half(x))"}
+{"task": "neg137", "kind": "negative", "program": "flip_lr(upscale2(flip_lr(right_half(x))))", "base_program": "flip_lr(upscale2(flip_lr(right_half(x))))"}
+{"task": "neg138", "kind": "negative", "program": "transpose(transpose(flip_ud(x)))", "base_program": "transpose(transpose(flip_ud(x)))"}
+{"task": "neg139", "kind": "negative", "program": "top_half(flip_lr(right_half(right_half(bottom_half(x)))))", "base_program": "top_half(flip_lr(right_half(right_half(bottom_half(x)))))"}
+{"task": "neg140", "kind": "negative", "program": "crop(right_half(flip_lr(x)))", "base_program": "crop(right_half(flip_lr(x)))"}
+{"task": "neg141", "kind": "negative", "program": "bottom_half(crop(flip_lr(transpose(x))))", "base_program": "bottom_half(crop(flip_lr(transpose(x))))"}
+{"task": "neg142", "kind": "negative", "program": "bottom_half(flip_ud(flip_ud(flip_lr(x))))", "base_program": "bottom_half(flip_ud(flip_ud(flip_lr(x))))"}
+{"task": "neg143", "kind": "negative", "program": "left_half(flip_ud(flip_lr(x)))", "base_program": "left_half(flip_ud(flip_lr(x)))"}
+{"task": "neg144", "kind": "negative", "program": "overlay(flip_ud(x), x)", "base_program": "overlay(flip_ud(x), x)"}
+{"task": "neg145", "kind": "negative", "program": "flip_ud(upscale2(bottom_half(upscale2(right_half(x)))))", "base_program": "flip_ud(upscale2(bottom_half(upscale2(right_half(x)))))"}
+{"task": "neg146", "kind": "negative", "program": "crop(bottom_half(x))", "base_program": "crop(bottom_half(x))"}
+{"task": "neg147", "kind": "negative", "program": "top_half(right_half(x))", "base_program": "top_half(right_half(x))"}
+{"task": "neg148", "kind": "negative", "program": "flip_ud(flip_lr(x))", "base_program": "flip_ud(flip_lr(x))"}
+{"task": "neg149", "kind": "negative", "program": "flip_lr(transpose(right_half(bottom_half(x))))", "base_program": "flip_lr(transpose(right_half(bottom_half(x))))"}
+{"task": "neg150", "kind": "negative", "program": "upscale2(top_half(crop(x)))", "base_program": "upscale2(top_half(crop(x)))"}
+{"task": "neg151", "kind": "negative", "program": "left_half(top_half(flip_lr(bottom_half(x))))", "base_program": "left_half(top_half(flip_lr(bottom_half(x))))"}
+{"task": "neg152", "kind": "negative", "program": "upscale2(left_half(flip_lr(upscale2(x))))", "base_program": "upscale2(left_half(flip_lr(upscale2(x))))"}
+{"task": "neg153", "kind": "negative", "program": "right_half(transpose(left_half(transpose(flip_lr(x)))))", "base_program": "right_half(transpose(left_half(transpose(flip_lr(x)))))"}
+{"task": "neg154", "kind": "negative", "program": "top_half(crop(right_half(x)))", "base_program": "top_half(crop(right_half(x)))"}
+{"task": "neg155", "kind": "negative", "program": "right_half(bottom_half(top_half(left_half(x))))", "base_program": "right_half(bottom_half(top_half(left_half(x))))"}
+{"task": "neg156", "kind": "negative", "program": "flip_lr(flip_lr(flip_lr(x)))", "base_program": "flip_lr(flip_lr(flip_lr(x)))"}
+{"task": "neg157", "kind": "negative", "program": "top_half(crop(overlay(x, x)))", "base_program": "top_half(crop(overlay(x, x)))"}
+{"task": "neg158", "kind": "negative", "program": "flip_lr(right_half(x))", "base_program": "flip_lr(right_half(x))"}
+{"task": "neg159", "kind": "negative", "program": "left_half(left_half(flip_lr(left_half(x))))", "base_program": "left_half(left_half(flip_lr(left_half(x))))"}
+{"task": "neg160", "kind": "negative", "program": "right_half(transpose(flip_ud(bottom_half(x))))", "base_program": "right_half(transpose(flip_ud(bottom_half(x))))"}
+{"task": "neg161", "kind": "negative", "program": "flip_lr(bottom_half(bottom_half(x)))", "base_program": "flip_lr(bottom_half(bottom_half(x)))"}
+{"task": "neg162", "kind": "negative", "program": "top_half(flip_ud(right_half(right_half(upscale2(x)))))", "base_program": "top_half(flip_ud(right_half(right_half(upscale2(x)))))"}
+{"task": "neg163", "kind": "negative", "program": "flip_ud(right_half(left_half(x)))", "base_program": "flip_ud(right_half(left_half(x)))"}
+{"task": "neg164", "kind": "negative", "program": "right_half(flip_ud(transpose(x)))", "base_program": "right_half(flip_ud(transpose(x)))"}
+{"task": "neg165", "kind": "negative", "program": "top_half(right_half(bottom_half(x)))", "base_program": "top_half(right_half(bottom_half(x)))"}
+{"task": "neg166", "kind": "negative", "program": "right_half(left_half(left_half(x)))", "base_program": "right_half(left_half(left_half(x)))"}
+{"task": "neg167", "kind": "negative", "program": "right_half(flip_lr(top_half(x)))", "base_program": "right_half(flip_lr(top_half(x)))"}
+{"task": "neg168", "kind": "negative", "program": "top_half(transpose(bottom_half(top_half(transpose(x)))))", "base_program": "top_half(transpose(bottom_half(top_half(transpose(x)))))"}
+{"task": "neg169", "kind": "negative", "program": "top_half(upscale2(top_half(transpose(top_half(x)))))", "base_program": "top_half(upscale2(top_half(transpose(top_half(x)))))"}
+{"task": "neg170", "kind": "negative", "program": "flip_ud(bottom_half(crop(x)))", "base_program": "flip_ud(bottom_half(crop(x)))"}
+{"task": "neg171", "kind": "negative", "program": "upscale2(flip_ud(x))", "base_program": "upscale2(flip_ud(x))"}
+{"task": "neg172", "kind": "negative", "program": "left_half(bottom_half(upscale2(x)))", "base_program": "left_half(bottom_half(upscale2(x)))"}
+{"task": "neg173", "kind": "negative", "program": "top_half(left_half(left_half(crop(x))))", "base_program": "top_half(left_half(left_half(crop(x))))"}
+{"task": "neg174", "kind": "negative", "program": "bottom_half(transpose(flip_lr(bottom_half(left_half(x)))))", "base_program": "bottom_half(transpose(flip_lr(bottom_half(left_half(x)))))"}
+{"task": "neg175", "kind": "negative", "program": "flip_lr(flip_ud(x))", "base_program": "flip_lr(flip_ud(x))"}
+{"task": "neg176", "kind": "negative", "program": "left_half(top_half(x))", "base_program": "left_half(top_half(x))"}
+{"task": "neg177", "kind": "negative", "program": "left_half(flip_ud(right_half(transpose(x))))", "base_program": "left_half(flip_ud(right_half(transpose(x))))"}
+{"task": "neg178", "kind": "negative", "program": "right_half(left_half(top_half(x)))", "base_program": "right_half(left_half(top_half(x)))"}
+{"task": "neg179", "kind": "negative", "program": "bottom_half(right_half(flip_ud(x)))", "base_program": "bottom_half(right_half(flip_ud(x)))"}
+{"task": "neg180", "kind": "negative", "program": "left_half(flip_ud(x))", "base_program": "left_half(flip_ud(x))"}
+{"task": "neg181", "kind": "negative", "program": "bottom_half(flip_ud(right_half(crop(x))))", "base_program": "bottom_half(flip_ud(right_half(crop(x))))"}
+{"task": "neg182", "kind": "negative", "program": "flip_lr(crop(transpose(flip_ud(x))))", "base_program": "flip_lr(crop(transpose(flip_ud(x))))"}
+{"task": "neg183", "kind": "negative", "program": "left_half(bottom_half(flip_ud(top_half(x))))", "base_program": "left_half(bottom_half(flip_ud(top_half(x))))"}
+{"task": "neg184", "kind": "negative", "program": "right_half(crop(x))", "base_program": "right_half(crop(x))"}
+{"task": "neg185", "kind": "negative", "program": "upscale2(bottom_half(bottom_half(upscale2(right_half(x)))))", "base_program": "upscale2(bottom_half(bottom_half(upscale2(right_half(x)))))"}
+{"task": "neg186", "kind": "negative", "program": "flip_ud(flip_ud(top_half(flip_lr(top_half(x)))))", "base_program": "flip_ud(flip_ud(top_half(flip_lr(top_half(x)))))"}
+{"task": "neg187", "kind": "negative", "program": "bottom_half(left_half(flip_ud(bottom_half(flip_lr(x)))))", "base_program": "bottom_half(left_half(flip_ud(bottom_half(flip_lr(x)))))"}
+{"task": "neg188", "kind": "negative", "program": "flip_lr(flip_lr(top_half(top_half(x))))", "base_program": "flip_lr(flip_lr(top_half(top_half(x))))"}
+{"task": "neg189", "kind": "negative", "program": "crop(crop(flip_lr(flip_ud(x))))", "base_program": "crop(crop(flip_lr(flip_ud(x))))"}
+{"task": "neg190", "kind": "negative", "program": "upscale2(bottom_half(x))", "base_program": "upscale2(bottom_half(x))"}
+{"task": "neg191", "kind": "negative", "program": "top_half(transpose(x))", "base_program": "top_half(transpose(x))"}
+{"task": "neg192", "kind": "negative", "program": "upscale2(right_half(crop(upscale2(transpose(x)))))", "base_program": "upscale2(right_half(crop(upscale2(transpose(x)))))"}
+{"task": "neg193", "kind": "negative", "program": "flip_ud(crop(x))", "base_program": "flip_ud(crop(x))"}
+{"task": "neg194", "kind": "negative", "program": "transpose(flip_ud(flip_lr(crop(x))))", "base_program": "transpose(flip_ud(flip_lr(crop(x))))"}
+{"task": "neg195", "kind": "negative", "program": "bottom_half(crop(transpose(x)))", "base_program": "bottom_half(crop(transpose(x)))"}
+{"task": "neg196", "kind": "negative", "program": "top_half(upscale2(x))", "base_program": "top_half(upscale2(x))"}
+{"task": "neg197", "kind": "negative", "program": "top_half(top_half(upscale2(x)))", "base_program": "top_half(top_half(upscale2(x)))"}
+{"task": "neg198", "kind": "negative", "program": "transpose(top_half(upscale2(left_half(x))))", "base_program": "transpose(top_half(upscale2(left_half(x))))"}
+{"task": "neg199", "kind": "negative", "program": "bottom_half(right_half(x))", "base_program": "bottom_half(right_half(x))"}
