@@ -14,3 +14,4 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: make test PY=python
       - run: make reproduce PY=python
+      - run: git diff --exit-code results/report.md

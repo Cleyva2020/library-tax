@@ -11,13 +11,13 @@ Generated from results/ by `make reproduce`.
 | P0a | positive control: every fold recovers >= 4 of 6 | [6, 4, 4, 5, 5] | confirmed |
 | P0b | negative control: MDL keeps <= 1 per fold | [0, 0, 0, 0, 0] | confirmed |
 | P0c | ARC wake 0 fits 15-45, >= 1 fit-but-wrong | 26 fit, 1 wrong | confirmed |
-| P1a | no search exceeds 2^bits evaluations | 0 of 18844 | confirmed |
+| P1a | no search exceeds 2^bits evaluations | 0 of 17290 | confirmed |
 | P1b | median gap in [4, 12] bits | 5.86 [5.67, 6.04] | confirmed |
 | P1c | median OE saving in [1, 4] bits, under half the gap | 0.18 [0.15, 0.27] | refuted |
 | P2 | both slopes in [0.5, 1.0], within 0.3; r >= 0.8 | 0.60, 0.65; r = 0.97 | confirmed |
 | P3a | ARC library-free tax in [0.3, 2.0], CI above 0 | 0.15 [0.05, 0.27] | refuted |
 | P3b | learned weights refund >= 50% of it | -0.80 [-4.47, 0.81] | refuted |
-| P3c | negative sweep: uniform slope in [0.05, 0.6], learned < a third of it | 0.048 [0.028, 0.067]; 0.004 [-0.006, 0.014] | refuted |
+| P3c | negative sweep: uniform slope 0.1-0.4 (falsified outside 0.05-0.6), learned < a third | 0.048 [0.028, 0.067]; 0.004 [-0.006, 0.014] | refuted |
 | P4a | learned-weight regret of the MDL stop <= 0.25 in every source | real 0.53 [-0.30, 1.64]; positive 0.32 [0.19, 0.45]; negative 0.00 [0.00, 0.00] | refuted |
 | P4b | uniform optimum <= MDL stop; uniform-code stop regret <= 0.25 | real argmin 3, regret 0.31 [-0.47, 1.40]; positive argmin 10, regret 0.43 [0.20, 0.67]; negative argmin 0, regret 0.00 [0.00, 0.00] | refuted |
 | P5a | positive solve rate gain >= 30 points | 22.0 [16.5, 28.0] points | refuted |
@@ -26,6 +26,8 @@ Generated from results/ by `make reproduce`.
 | P6b | negative: weights alone change cost by -2.5 to -0.3 | -0.03 [-0.16, 0.10] | refuted |
 | P7 | ARC wake-sleep: fits rise >= 2, final library has a mirror or stack | 26 -> 29; hcat(a, flip_lr(a)), vcat(a, flip_ud(a)) | confirmed |
 | P8 | evaluation: base/uniform fits 5-25, lib/learned at least as many | 4 and 8 | refuted |
+
+Verdicts score each prediction's stated range and conditions. Scoring by the falsification clauses instead, which allow for uncertainty, changes only P1c: its clause names just the half-the-gap condition, which held.
 
 ## ARC training: 400 held-out tasks
 
@@ -83,11 +85,12 @@ Mean bits: the 200 tasks fit in all four cells. Mean log2 E: the 200 tasks fit i
 
 ## Tax and refund on library-free held-out tasks
 
-Tax: change in log2 E, library at the MDL stop minus base, same weighting.
+Tax: change in log2 E, library at the MDL stop minus base, with uniform weights and, on the same tasks, with learned weights (the P3a and P3b definitions).
 
-- real, n=23: uniform weights 0.15 [0.05, 0.27], learned weights 0.28 [0.03, 0.56], refund -0.80 [-4.47, 0.81]
-- positive, n=32: uniform weights 0.90 [0.73, 1.06], learned weights 0.74 [0.59, 0.88], refund 0.18 [0.00, 0.33]
+- real (registered), n=23: uniform weights 0.15 [0.05, 0.27], learned weights 0.28 [0.03, 0.56], refund -0.80 [-4.47, 0.81]
 - real, folds that built a library (exploratory), n=11: uniform weights 0.32 [0.14, 0.51], learned weights 0.58 [0.09, 1.12], refund -0.80 [-4.23, 0.75]
+- positive (P3 applied to a second source after the results), n=32: uniform weights 0.90 [0.73, 1.06], learned weights 0.74 [0.59, 0.88], refund 0.18 [0.00, 0.33]
+- positive, resampling the five folds instead of tasks (exploratory): uniform 0.90 [0.67, 1.05], learned 0.74 [0.60, 0.84], refund 0.18 [-0.16, 0.36]; refund by fold: 1.29 (n=1), 0.07 (n=7), 0.30 (n=9), 0.36 (n=9), -0.53 (n=6)
 
 ## Library-size sweep
 
@@ -109,7 +112,7 @@ Tax: change in log2 E, library at the MDL stop minus base, same weighting.
 
 ## Counting bound
 
-- violations: 0 of 18844 fit records
+- violations: 0 of 17290 distinct fit searches (18844 fit records; base searches recur across stages and folds)
 - held-out 2x2 pairs: 1216; Pearson r(bits, log2 E) = 0.970
 - median total: 5.86 [5.67, 6.04] bits
 - median kraft: 4.70 [4.70, 4.82] bits
@@ -146,10 +149,10 @@ Tasks using each abstraction of the final library:
 ## Exploratory analyses (not registered)
 
 Tax on library-free tasks fit by both cells, predicted as the weights lever's exchange rate times the change in the base program's length, against the measured tax (bits of search); tax per node is the slope of the measured tax on program size:
-- real, uniform, n=11: predicted 0.47 [0.33, 0.62], measured 0.32 [0.14, 0.51], measured minus predicted -0.15 [-0.22, -0.08], r = 0.94, tax per node 0.23 [0.20, 0.34] (predicted 0.17 [0.13, 0.20])
-- real, learned, n=11: predicted 0.29 [-0.06, 0.68], measured 0.58 [0.09, 1.12], measured minus predicted 0.28 [0.12, 0.46], r = 0.97, tax per node -0.14 [-0.46, 0.56] (predicted -0.10 [-0.34, 0.53])
-- positive, uniform, n=32: predicted 1.01 [0.93, 1.10], measured 0.90 [0.73, 1.06], measured minus predicted -0.12 [-0.22, -0.01], r = 0.82, tax per node 0.58 [0.39, 0.82] (predicted 0.34 [0.28, 0.40])
-- positive, learned, n=32: predicted 0.47 [0.36, 0.59], measured 0.74 [0.59, 0.88], measured minus predicted 0.27 [0.17, 0.37], r = 0.73, tax per node 0.17 [-0.06, 0.44] (predicted 0.16 [-0.03, 0.37])
+- real, uniform, n=11: predicted 0.47 [0.33, 0.62], measured 0.32 [0.14, 0.51], measured minus predicted -0.15 [-0.22, -0.08], r = 0.94, tax per node 0.23 [0.20, 0.34] (predicted 0.17 [0.13, 0.20]); program sizes {2: 5, 3: 3, 4: 1, 5: 1, 6: 1}
+- real, learned, n=11: predicted 0.29 [-0.06, 0.68], measured 0.58 [0.09, 1.12], measured minus predicted 0.28 [0.12, 0.46], r = 0.97, tax per node -0.14 [-0.46, 0.56] (predicted -0.10 [-0.34, 0.53]); program sizes {2: 5, 3: 3, 4: 1, 5: 1, 6: 1}
+- positive, uniform, n=32: predicted 1.01 [0.93, 1.10], measured 0.90 [0.73, 1.06], measured minus predicted -0.12 [-0.22, -0.01], r = 0.82, tax per node 0.58 [0.39, 0.82] (predicted 0.34 [0.28, 0.40]); program sizes {2: 9, 3: 18, 4: 5}
+- positive, learned, n=32: predicted 0.47 [0.36, 0.59], measured 0.74 [0.59, 0.88], measured minus predicted 0.27 [0.17, 0.37], r = 0.73, tax per node 0.17 [-0.06, 0.44] (predicted 0.16 [-0.03, 0.37]); program sizes {2: 9, 3: 18, 4: 5}
 
 Sweep slope (bits per abstraction) on tasks that no (k, weighting) solves with an abstraction:
 - real, n=21: uniform 0.222 [0.173, 0.271], learned 0.215 [0.127, 0.304]
@@ -166,6 +169,36 @@ Learned probability on abstractions at the MDL stop, and the base ops whose lear
 - real fold 1: 0.18 (uniform share 0.13); vcat +1.56, hcat +1.44, flip_lr +1.03, flip_ud +0.86
 - real fold 4: 0.05 (uniform share 0.07); hcat +0.93, flip_lr +0.76, vcat +0.25, flip_ud +0.12
 
+## Robustness and mechanism (exploratory)
+
+Tax and refund with a library of exactly k abstractions (the P3 definitions; library-free means neither library search at that k used an abstraction):
+- positive, k=5, n=42: uniform 0.87 [0.72, 1.02], learned 0.61 [0.45, 0.78], refund 0.30 [0.11, 0.47]
+- positive, k=5, base fits within 64 evaluations, n=33: uniform 0.77 [0.60, 0.93], learned 0.59 [0.40, 0.79], refund 0.24 [-0.01, 0.46]
+- positive, k=6, n=32: uniform 0.95 [0.78, 1.11], learned 0.75 [0.62, 0.89], refund 0.21 [0.05, 0.34]
+- positive, k=6, base fits within 64 evaluations, n=27: uniform 0.89 [0.70, 1.07], learned 0.75 [0.61, 0.89], refund 0.15 [-0.04, 0.30]
+- positive, k=7, n=24: uniform 0.93 [0.73, 1.12], learned 0.80 [0.67, 0.93], refund 0.14 [-0.12, 0.32]
+- positive, k=7, base fits within 64 evaluations, n=22: uniform 0.91 [0.69, 1.11], learned 0.84 [0.70, 0.96], refund 0.07 [-0.22, 0.26]
+- negative, k=5, n=139: uniform 1.13 [1.05, 1.21], learned 0.26 [0.21, 0.32], refund 0.77 [0.72, 0.81]
+- negative, k=5, base fits within 64 evaluations, n=67: uniform 0.77 [0.69, 0.84], learned 0.16 [0.08, 0.24], refund 0.79 [0.68, 0.89]
+- negative, k=6, n=129: uniform 1.29 [1.20, 1.37], learned 0.28 [0.22, 0.34], refund 0.78 [0.74, 0.83]
+- negative, k=6, base fits within 64 evaluations, n=65: uniform 0.90 [0.81, 0.99], learned 0.19 [0.10, 0.28], refund 0.79 [0.69, 0.88]
+- negative, k=7, n=124: uniform 1.44 [1.33, 1.54], learned 0.34 [0.27, 0.41], refund 0.76 [0.72, 0.81]
+- negative, k=7, base fits within 64 evaluations, n=65: uniform 1.01 [0.91, 1.11], learned 0.24 [0.15, 0.33], refund 0.76 [0.68, 0.84]
+
+Positive control, held-out 2x2 under five tie-break orders, libraries and weights fixed (order 0 repeats 800 of 800 searches exactly):
+- order 0, 32 library-free tasks: uniform 0.90 [0.73, 1.06], learned 0.74 [0.59, 0.88], refund 0.18 [0.00, 0.33]; library-using tasks (n=168): -4.32 [-4.72, -3.92]
+- order 1, 31 library-free tasks: uniform 0.71 [0.55, 0.87], learned 0.71 [0.58, 0.85], refund -0.00 [-0.29, 0.20]; library-using tasks (n=169): -4.17 [-4.61, -3.74]
+- order 2, 31 library-free tasks: uniform 0.91 [0.82, 1.01], learned 0.80 [0.65, 0.94], refund 0.13 [-0.06, 0.29]; library-using tasks (n=169): -4.61 [-4.99, -4.22]
+- order 3, 33 library-free tasks: uniform 0.89 [0.80, 0.98], learned 0.77 [0.62, 0.92], refund 0.14 [-0.02, 0.30]; library-using tasks (n=167): -4.45 [-4.89, -4.02]
+- order 4, 33 library-free tasks: uniform 0.73 [0.64, 0.83], learned 0.73 [0.60, 0.87], refund -0.00 [-0.19, 0.18]; library-using tasks (n=167): -4.36 [-4.77, -3.96]
+
+Positive control, library-free searches at the MDL stop: share of evaluated candidates that contain an abstraction (mean per task; pooled), and log2 of the evaluations of the other candidates minus log2 E of the base search:
+- uniform weights: 0.43 [0.36, 0.50]; pooled 0.57; other candidates minus base -0.00 [-0.01, 0.00]
+- learned weights: 0.52 [0.46, 0.57]; pooled 0.65; other candidates minus base -0.39 [-0.52, -0.26]
+
+Small samples, mean with a t-interval:
+- real, library-using tasks, library (uniform), n=4: -3.34 [-7.44, 0.75]
+
 ## Transfer to ARC-AGI-1 evaluation (one run)
 
 | cell | fit | solved | fit-but-wrong | tasks fit |
@@ -176,3 +209,4 @@ Learned probability on abstractions at the MDL stop, and the base ops whose lear
 | lib/learned | 8 | 7 | 1 | 0c786b71, 59341089, 60c09cac, 73182012, 833dafe3, 9ddd00f0, bc4146bd, be03b35f |
 
 Tasks solved, lib/learned minus base/uniform: 4 [1, 8]
+(gained 0c786b71, 59341089, 833dafe3, bc4146bd; lost none; exact sign test p = 0.125; of the gained, solved by base/learned without the library: 0c786b71, 59341089, 833dafe3)

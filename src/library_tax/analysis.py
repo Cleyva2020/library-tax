@@ -57,6 +57,24 @@ def slope(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.polyfit(x, y, 1)[0]) if len(x) > 2 and np.ptp(x) > 0 else math.nan
 
 
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
+
+
+def t_interval(x: np.ndarray) -> dict:
+    """Mean and 95% t-interval, for samples too small for a percentile bootstrap (2-9 values)."""
+    n, est = len(x), float(np.mean(x)) if len(x) else None
+    if not 1 < n < 10:
+        return dict(est=est, lo=None, hi=None, n=n)
+    half = T975[n - 1] * float(np.std(x, ddof=1)) / math.sqrt(n)
+    return dict(est=est, lo=est - half, hi=est + half, n=n)
+
+
+def sign_test(wins: int, losses: int) -> float:
+    """Exact two-sided McNemar test: binomial sign test on the discordant pairs."""
+    n, m = wins + losses, min(wins, losses)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(m + 1)) / 2**n) if n else 1.0
+
+
 class Data:
     """Held-out records indexed by (source, task) and then by (library size, weighting)."""
 
@@ -95,13 +113,17 @@ class Data:
             (self.cell(source, t, a), self.cell(source, t, b)) for t in self.tasks(source, which)
         ]
 
-    def diff(self, source: str, a: str, b: str, which: str = "all", both: bool = False):
-        """Mean paired cost(b) - cost(a) over tasks fit by at least one (or both) of the two."""
+    def paired(self, source: str, a: str, b: str, which: str = "all", both: bool = False):
+        """cost(b) - cost(a) per task, over tasks fit by at least one (or both) of the two."""
         rows = self.pairs(source, a, b, which)
         keep = [
             (x, y) for x, y in rows if (x["fit"] and y["fit"] if both else x["fit"] or y["fit"])
         ]
-        return boot(np.mean, np.array([cost(y) - cost(x) for x, y in keep]))
+        return np.array([cost(y) - cost(x) for x, y in keep])
+
+    def diff(self, source: str, a: str, b: str, which: str = "all", both: bool = False):
+        """Mean paired cost(b) - cost(a) over tasks fit by at least one (or both) of the two."""
+        return boot(np.mean, self.paired(source, a, b, which, both))
 
     def solve_diff(self, source: str, a: str, b: str) -> dict:
         """Paired difference in the share of all held-out tasks solved at the full budget."""
@@ -144,8 +166,116 @@ def tax_refund(data: Data, source: str, only_with_library: bool = False) -> dict
     rows = [r for r in rows if r[0]["fit"] or r[2]["fit"]]
     tu = np.array([cost(r[2]) - cost(r[0]) for r in rows])
     tl = np.array([cost(r[3]) - cost(r[1]) for r in rows])
-    refund = boot(lambda u, v: 1 - v.mean() / u.mean() if u.mean() else math.nan, tu, tl)
-    return dict(uniform=boot(np.mean, tu), learned=boot(np.mean, tl), refund=refund)
+    return refund_of(tu, tl)
+
+
+def ratio(u: np.ndarray, v: np.ndarray) -> float:
+    """Share of the uniform-weight tax `u` that learned weights refund, given their tax `v`."""
+    return 1 - v.mean() / u.mean() if u.mean() else math.nan
+
+
+def refund_of(tu: np.ndarray, tl: np.ndarray) -> dict:
+    return dict(uniform=boot(np.mean, tu), learned=boot(np.mean, tl), refund=boot(ratio, tu, tl))
+
+
+def fixed_k_tax(data: Data, source: str, k: int, max_base_evals: int = 0) -> dict:
+    """The P3 tax and refund with a library of exactly k abstractions (exploratory).
+
+    Library-free: neither library search at this k used an abstraction. With
+    `max_base_evals`, only tasks the base search fits within that many evaluations.
+    """
+    rows = []
+    for t in data.tasks(source):
+        h, b = data.held[source, t], data.held[source, t][0, "uniform"]
+        if (
+            (k, "learned") not in h
+            or h[k, "uniform"]["uses_library"]
+            or h[k, "learned"]["uses_library"]
+        ):
+            continue
+        if not (b["fit"] or h[k, "uniform"]["fit"]):
+            continue
+        if max_base_evals and not (b["fit"] and b["evals"] <= max_base_evals):
+            continue
+        tu = cost(h[k, "uniform"]) - cost(b)
+        rows.append((tu, cost(h[k, "learned"]) - cost(h[0, "learned"])))
+    tu, tl = np.array(rows).reshape(-1, 2).T
+    return refund_of(tu, tl)
+
+
+def fold_clusters(data: Data, source: str = "positive") -> dict:
+    """The tax and refund at the MDL stop, resampling the five folds (libraries), not tasks."""
+    rows = defaultdict(list)
+    for t in data.tasks(source, "free"):
+        r = [data.cell(source, t, c) for c in CELLS]
+        if r[0]["fit"] or r[2]["fit"]:
+            rows[r[0]["fold"]].append((cost(r[2]) - cost(r[0]), cost(r[3]) - cost(r[1])))
+    folds = sorted(rows)
+
+    def stats(sample) -> tuple[float, float, float]:
+        tu, tl = np.array([x for f in sample for x in rows[f]]).T
+        return tu.mean(), tl.mean(), ratio(tu, tl)
+
+    rng = np.random.default_rng(0)
+    draws = np.array([stats(rng.choice(folds, len(folds))) for _ in range(10_000)])
+    lo, hi = np.nanpercentile(draws, [2.5, 97.5], axis=0)
+    names = ("uniform", "learned", "refund")
+    out: dict = {
+        k: dict(est=float(e), lo=float(a), hi=float(b), n=len(folds))
+        for k, e, a, b in zip(names, stats(folds), lo, hi, strict=True)
+    }
+    out["by_fold"] = {f: (len(rows[f]), stats([f])[2]) for f in folds}
+    return out
+
+
+def tiebreaks(data: Data) -> dict:
+    """The positive control's 2x2 under five tie-break orders, and how often its library-free
+    searches evaluate a candidate that contains an abstraction (results/tiebreaks.jsonl)."""
+    path = RESULTS / "tiebreaks.jsonl"
+    if not path.exists():
+        return {}
+    by: dict = defaultdict(dict)  # (order, task) -> cell -> record
+    for r in jsonl(path):
+        by[r["tiebreak"], r["task"]][f"{'base' if r['k'] == 0 else 'lib'}/{r['weighting']}"] = r
+    again = [
+        (data.cell("positive", t, c), v[c]) for (o, t), v in by.items() if o == 0 for c in CELLS
+    ]
+    same = sum(x["evals"] == y["evals"] and x["program"] == y["program"] for x, y in again)
+    out: dict = dict(reproduced=same, of=len(again), orders={}, abstraction_evals={})
+    for order in sorted({o for o, _ in by}):
+        rows = [v for (o, _), v in by.items() if o == order]
+        free = [
+            not (v["lib/uniform"]["uses_library"] or v["lib/learned"]["uses_library"]) for v in rows
+        ]
+        pairs = [v for v in rows if v["base/uniform"]["fit"] or v["lib/uniform"]["fit"]]
+        tu, tl, pay = [], [], []
+        for v, f in zip(rows, free, strict=True):
+            if not (v["base/uniform"]["fit"] or v["lib/uniform"]["fit"]):
+                continue
+            d = cost(v["lib/uniform"]) - cost(v["base/uniform"])
+            if f:
+                tu.append(d)
+                tl.append(cost(v["lib/learned"]) - cost(v["base/learned"]))
+            else:
+                pay.append(d)
+        out["orders"][order] = dict(
+            **refund_of(np.array(tu), np.array(tl)),
+            payoff=boot(np.mean, np.array(pay)),
+            n=len(pairs),
+        )
+        if order == 0:
+            free0 = [v for v, f in zip(rows, free, strict=True) if f and v["base/learned"]["fit"]]
+            for w in COLOUR:
+                lib = [v[f"lib/{w}"] for v in free0]
+                share = np.array([x["lib_evals"] / x["evals"] for x in lib])
+                rest = [math.log2(x["evals"] - x["lib_evals"]) for x in lib]
+                base = [math.log2(v[f"base/{w}"]["evals"]) for v in free0]
+                out["abstraction_evals"][w] = dict(
+                    share=boot(np.mean, share),
+                    pooled=sum(x["lib_evals"] for x in lib) / sum(x["evals"] for x in lib),
+                    rest_minus_base=boot(np.mean, np.array(rest) - np.array(base)),
+                )
+    return out
 
 
 def sweep(data: Data, source: str) -> dict:
@@ -243,6 +373,7 @@ def predicted_tax(data: Data, rate: float) -> dict:
                 r=float(np.corrcoef(d_bits, measured)[0, 1]),
                 per_node=boot(slope, nodes, measured),
                 predicted_per_node=boot(slope, nodes, rate * d_bits),
+                sizes={int(n): int(c) for n, c in sorted(Counter(nodes.astype(int)).items())},
             )
     return out
 
@@ -262,9 +393,17 @@ def bound(data: Data) -> dict:
     level = np.log2([r["before"] + r["level_size"] for r in rows])
     trees = np.array([r["log2_trees"] for r in rows])
     parts = dict(total=bits - le, kraft=bits - trees, oe=trees - level, within=level - le)
+
+    def search_id(r: dict) -> tuple:  # base/uniform searches are reused across stages and folds
+        if (r["k"], r["weighting"]) == (0, "uniform"):
+            return r["source"], r["task"]
+        return r["source"], r["fold"], r["stage"], r["k"], r["weighting"], r["task"]
+
+    distinct = list({search_id(r): r for r in fit}.values())
     return dict(
-        violations=sum(math.log2(r["evals"]) > r["bits"] + 1e-9 for r in fit),
+        violations=sum(math.log2(r["evals"]) > r["bits"] + 1e-9 for r in distinct),
         checked=len(fit),
+        distinct=len(distinct),
         n=len(rows),
         pearson=float(np.corrcoef(bits, le)[0, 1]),
         median={k: boot(np.median, v) for k, v in parts.items()},
@@ -346,6 +485,12 @@ def transfer(data: Data) -> dict:
     a, b = cells["base/uniform"], cells["lib/learned"]
     gain = np.array([float(b[t]["solved"]) - float(a[t]["solved"]) for t in sorted(a)])
     out["solved_gain"] = boot(np.sum, gain)
+    out["gained"] = sorted(t for t in a if b[t]["solved"] and not a[t]["solved"])
+    out["lost"] = sorted(t for t in a if a[t]["solved"] and not b[t]["solved"])
+    out["sign_test_p"] = sign_test(len(out["gained"]), len(out["lost"]))
+    out["gained_by_weights_alone"] = [
+        t for t in out["gained"] if cells["base/learned"][t]["solved"]
+    ]
     return out
 
 
@@ -416,7 +561,6 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
     sw, med, cu, bd = s["sweep"], s["bound"]["median"], s["currency"], s["bound"]
     rec, kneg = [len(r) for r in s["recovered"].values()], list(s["negative_k_mdl"].values())
     w0, w2, tax, neg = s["wakes"][0], s["wakes"][-1], s["tax"]["real"], s["differences"]["negative"]
-    held = lambda b: b["est"] <= 0.25 or b["lo"] <= 0  # noqa: E731 (falsified: > 0.25, CI > 0)
     regret = {src: sw[src]["learned"]["k_mdl"]["vs_best"] for src in SOURCES}
     u_stop = {src: sw[src]["uniform"]["k_uniform"]["vs_best"] for src in SOURCES}
     lib, slopes = cu["library"]["est"], (sw["negative"]["uniform"], sw["negative"]["learned"])
@@ -435,7 +579,7 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
         (
             "P1a",
             "no search exceeds 2^bits evaluations",
-            f"{bd['violations']} of {bd['checked']}",
+            f"{bd['violations']} of {bd['distinct']}",
             bd["violations"] == 0,
         ),
         ("P1b", "median gap in [4, 12] bits", fmt(med["total"]), 4 <= med["total"]["est"] <= 12),
@@ -467,16 +611,16 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
         ),
         (
             "P3c",
-            "negative sweep: uniform slope in [0.05, 0.6], learned < a third of it",
+            "negative sweep: uniform slope 0.1-0.4 (falsified outside 0.05-0.6), learned < a third",
             f"{fmt(slopes[0]['slope'], 3)}; {fmt(slopes[1]['slope'], 3)}",
-            0.05 <= slopes[0]["slope"]["est"] <= 0.6
+            0.1 <= slopes[0]["slope"]["est"] <= 0.4
             and slopes[1]["slope"]["est"] < slopes[0]["slope"]["est"] / 3,
         ),
         (
             "P4a",
             "learned-weight regret of the MDL stop <= 0.25 in every source",
             "; ".join(f"{k} {fmt(v)}" for k, v in regret.items()),
-            all(map(held, regret.values())),
+            all(v["est"] <= 0.25 for v in regret.values()),
         ),
         (
             "P4b",
@@ -486,7 +630,7 @@ def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
                 for k, v in u_stop.items()
             ),
             all(sw[k]["uniform"]["argmin"] <= max(sw[k]["k_mdl"].values()) for k in SOURCES)
-            and all(map(held, u_stop.values())),
+            and all(v["est"] <= 0.25 for v in u_stop.values()),
         ),
         (
             "P5a",
@@ -543,6 +687,9 @@ def report(summary: dict) -> str:
     out[-1] += "by the criteria in PREDICTIONS.md."
     out += ["", "| | prediction | observed | verdict |", "|---|---|---|---|"]
     out += [f"| {i} | {p} | {o} | {'confirmed' if ok else 'refuted'} |" for i, p, o, ok in v]
+    out += ["", "Verdicts score each prediction's stated range and conditions. Scoring by the "]
+    out[-1] += "falsification clauses instead, which allow for uncertainty, changes only P1c: its "
+    out[-1] += "clause names just the half-the-gap condition, which held."
     out.append("")
     for s in SOURCES:
         t = summary["table"][s]
@@ -564,12 +711,21 @@ def report(summary: dict) -> str:
             out.append(f"| {p} | " + " | ".join(f"{fmt(c)} n={c['n']}" for c in cells) + " |")
         out.append("")
     out += ["## Tax and refund on library-free held-out tasks", ""]
-    out += ["Tax: change in log2 E, library at the MDL stop minus base, same weighting.", ""]
-    tax = {**summary["tax"], "real, folds that built a library (exploratory)": None}
-    tax[next(reversed(tax))] = summary["tax_with_library"]
+    out += ["Tax: change in log2 E, library at the MDL stop minus base, with uniform weights and, "]
+    out[-1] += "on the same tasks, with learned weights (the P3a and P3b definitions)."
+    out.append("")
+    tax = {
+        "real (registered)": summary["tax"]["real"],
+        "real, folds that built a library (exploratory)": summary["tax_with_library"],
+        "positive (P3 applied to a second source after the results)": summary["tax"]["positive"],
+    }
     for s, tx in tax.items():
         out += [f"- {s}, n={tx['uniform']['n']}: uniform weights {fmt(tx['uniform'])}, "]
         out[-1] += f"learned weights {fmt(tx['learned'])}, refund {fmt(tx['refund'])}"
+    fc = summary["fold_clusters"]
+    out += ["- positive, resampling the five folds instead of tasks (exploratory): uniform "]
+    out[-1] += f"{fmt(fc['uniform'])}, learned {fmt(fc['learned'])}, refund {fmt(fc['refund'])}; "
+    out[-1] += "refund by fold: " + ", ".join(f"{v:.2f} (n={n})" for n, v in fc["by_fold"].values())
     out += ["", "## Library-size sweep", ""]
     for s in SOURCES:
         sw = summary["sweep"][s]
@@ -585,7 +741,8 @@ def report(summary: dict) -> str:
         out[-1] += f"learned {fmt(sw['learned']['slope'], 3)}"
     b = summary["bound"]
     out += ["", "## Counting bound", ""]
-    out += [f"- violations: {b['violations']} of {b['checked']} fit records"]
+    out += [f"- violations: {b['violations']} of {b['distinct']} distinct fit searches "]
+    out[-1] += f"({b['checked']} fit records; base searches recur across stages and folds)"
     out += [f"- held-out 2x2 pairs: {b['n']}; Pearson r(bits, log2 E) = {b['pearson']:.3f}"]
     out += [f"- median {k}: {fmt(v)} bits" for k, v in b["median"].items()]
     cu = summary["currency"]
@@ -628,7 +785,7 @@ def report(summary: dict) -> str:
         out += [f"- {k}, n={pt['measured']['n']}: predicted {fmt(pt['predicted'])}, "]
         out[-1] += f"measured {fmt(pt['measured'])}, measured minus predicted {fmt(pt['error'])}, "
         out[-1] += f"r = {pt['r']:.2f}, tax per node {fmt(pt['per_node'])} "
-        out[-1] += f"(predicted {fmt(pt['predicted_per_node'])})"
+        out[-1] += f"(predicted {fmt(pt['predicted_per_node'])}); program sizes {pt['sizes']}"
     out.append("")
     out += ["Sweep slope (bits per abstraction) on tasks that no (k, weighting) solves with an "]
     out[-1] += "abstraction:"
@@ -641,6 +798,31 @@ def report(summary: dict) -> str:
         top = sorted(a["bits_added"].items(), key=lambda kv: -kv[1])[:4]
         out += [f"- {run}: {a['abstraction_mass']:.2f} (uniform share {a['uniform_share']:.2f}); "]
         out[-1] += ", ".join(f"{b} {v:+.2f}" for b, v in top)
+    out += ["", "## Robustness and mechanism (exploratory)", ""]
+    out += ["Tax and refund with a library of exactly k abstractions (the P3 definitions; "]
+    out[-1] += "library-free means neither library search at that k used an abstraction):"
+    for key, v in summary["fixed_k"].items():
+        out += [f"- {key}, n={v['uniform']['n']}: uniform {fmt(v['uniform'])}, learned "]
+        out[-1] += f"{fmt(v['learned'])}, refund {fmt(v['refund'])}"
+    if tb := summary["tiebreaks"]:
+        out += ["", "Positive control, held-out 2x2 under five tie-break orders, libraries and "]
+        out[-1] += (
+            f"weights fixed (order 0 repeats {tb['reproduced']} of {tb['of']} searches exactly):"
+        )
+        for o, v in tb["orders"].items():
+            out += [f"- order {o}, {v['uniform']['n']} library-free tasks: uniform "]
+            out[-1] += (
+                f"{fmt(v['uniform'])}, learned {fmt(v['learned'])}, refund {fmt(v['refund'])};"
+            )
+            out[-1] += f" library-using tasks (n={v['payoff']['n']}): {fmt(v['payoff'])}"
+        out += ["", "Positive control, library-free searches at the MDL stop: share of evaluated "]
+        out[-1] += "candidates that contain an abstraction (mean per task; pooled), and log2 of the"
+        out[-1] += " evaluations of the other candidates minus log2 E of the base search:"
+        for w, v in tb["abstraction_evals"].items():
+            out += [f"- {w} weights: {fmt(v['share'])}; pooled {v['pooled']:.2f}; other "]
+            out[-1] += f"candidates minus base {fmt(v['rest_minus_base'])}"
+    out += ["", "Small samples, mean with a t-interval:"]
+    out += [f"- {k}, n={v['n']}: {fmt(v)}" for k, v in summary["small_n"].items()]
     if tr := summary["transfer"]:
         out += ["", "## Transfer to ARC-AGI-1 evaluation (one run)", ""]
         out += ["| cell | fit | solved | fit-but-wrong | tasks fit |", "|---|---|---|---|---|"]
@@ -648,6 +830,9 @@ def report(summary: dict) -> str:
             tasks = ", ".join(tr["fit_tasks"][c])
             out += [f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} | {tasks} |"]
         out += ["", f"Tasks solved, lib/learned minus base/uniform: {fmt(tr['solved_gain'], 0)}"]
+        out += [f"(gained {', '.join(tr['gained'])}; lost {', '.join(tr['lost']) or 'none'}; "]
+        out[-1] += f"exact sign test p = {tr['sign_test_p']:.3f}; of the gained, solved by "
+        out[-1] += f"base/learned without the library: {', '.join(tr['gained_by_weights_alone'])})"
     return "\n".join(out) + "\n"
 
 
@@ -681,6 +866,18 @@ def main() -> None:
     summary["mirror_or_stack"] = [b for b in final if is_mirror_or_stack(b)]
     summary["predicted_tax"] = predicted_tax(data, summary["currency"]["weights"]["est"])
     summary["verdicts"] = verdicts(summary)
+    summary["fold_clusters"] = fold_clusters(data)
+    summary["fixed_k"] = {
+        f"{s}, k={k}" + (", base fits within 64 evaluations" if cap else ""): fixed_k_tax(
+            data, s, k, cap
+        )
+        for s in ("positive", "negative")
+        for k in (5, 6, 7)
+        for cap in (0, 64)
+    }
+    summary["tiebreaks"] = tiebreaks(data)
+    uses = data.paired("real", "base/uniform", "lib/uniform", "uses")
+    summary["small_n"] = {"real, library-using tasks, library (uniform)": t_interval(uses)}
     figures(data, summary)
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1))
     (RESULTS / "report.md").write_text(report(summary))
