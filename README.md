@@ -18,36 +18,41 @@ found, so one bit is a factor of two in evaluations. A bit of program length cos
 bits of search here, so that program should take about 1 bit more search: twice the evaluations.
 
 **Finding.** On 200 held-out tasks built from a planted library (a synthetic control), the learned
-library saves the 168 tasks that use it **4.3 bits** of search each and costs the other 32
-**0.9 bits** each, close to the example's estimate. Learning the weights refunds only **18%** of
-that cost, because a context-free prior gives a useful abstraction the same weight on every task;
-it does refund most of the cost of abstractions that nothing reuses. Real ARC tasks point the
-same way on small samples (23 tasks for the cost, 4 for the saving), and in the control, minimum
-description length (MDL), the usual rule for choosing abstractions, stops adding them before
-held-out search cost stops falling.
+library saves the 168 tasks that use it **4.3 bits** of search and costs the other 32 **0.9
+bits**, on average, close to the example's estimate. Learning the weights refunds only **18%** of
+that cost, or less under other orderings of equal-cost programs, because a context-free prior
+gives a useful abstraction the same high weight on every task; abstractions the training
+solutions rarely use are mostly refunded (both comparisons were made after the results). Real
+ARC tasks, where these tests were registered, agree in direction on small samples (11 informative
+tasks for the cost, 4 for the saving) but leave the refund undetermined; and in the control,
+minimum description length (MDL), the usual rule for choosing abstractions, stops adding them
+before held-out search cost stops falling.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
 *Mean held-out search cost as abstractions are added in MDL's order, past its stop (dashed: median
-stop; dotted: each fold), with 95% bootstrap bands. Left, real ARC: 29 tasks, one fold's sequence
-ends at 3. Centre, planted library: cost keeps falling past MDL's stop. Right, no reuse: each
-abstraction slows uniform-weight search, and learned weights cancel that.*
+stop; dotted: each fold), with 95% bootstrap bands. Left, ARC: 29 tasks; one fold's sequence ends
+at 3. Centre: cost keeps falling past MDL's stop. Right: abstractions slow uniform-weight search;
+learned weights flatten the average, though tasks that never use one still pay a little.*
 
 | | ARC training | Positive control (planted library) | Negative control (no reuse) |
 |---|---|---|---|
 | Held-out tasks (fit by any configuration) | 400 (28) | 200 (200) | 200 (200) |
 | Abstractions MDL keeps, by fold | 2, 2, 0, 0, 1 | 7, 5, 5, 7, 6 | 0, 0, 0, 0, 0 |
-| Cost to tasks not using the library, uniform weights | +0.15 [0.05, 0.27], n = 23 | +0.90 [0.73, 1.06], n = 32 | — |
-| The same tasks, learned weights | +0.28 [0.03, 0.56] | +0.74 [0.59, 0.88] | — |
-| Share of that cost refunded by learned weights | −80% [−447, 81] | 18% [0, 33] | — |
-| Saving on tasks using the library, uniform weights | −3.34 [−5.58, −1.15], n = 4 | −4.32 [−4.73, −3.93], n = 168 | — |
+| Cost to tasks not using the library, uniform weights | +0.15 [0.05, 0.27], n = 23¹ | +0.90 [0.73, 1.06], n = 32 | +1.29 [1.20, 1.37], n = 129³ |
+| The same tasks, learned weights | +0.28 [0.03, 0.56] | +0.74 [0.59, 0.88] | +0.28 [0.22, 0.34]³ |
+| Share of that cost refunded by learned weights | undetermined: −80% [−447, 81] | 18% [0, 33]² | 78% [74, 83]³ |
+| Saving on tasks using the library, uniform weights | −3.34 [−7.44, 0.75], n = 4⁴ | −4.32 [−4.73, −3.93], n = 168 | — |
 | Cost per abstraction added past MDL's stop, uniform → learned | — | — | +0.048 → +0.004 |
 | Regret of stopping where MDL does, learned weights | 0.53 [−0.30, 1.64], n = 29 | 0.32 [0.19, 0.45] | 0.00 |
 | Tasks solved, base/uniform → library/learned | 25 → 27 | 156 → 200 | 195 → 194 |
 
-*Bits of search per task, library at MDL's stop minus the 13 base symbols, with 95% paired
-bootstrap intervals over tasks; unsolved tasks count as 17 bits. Regret: cost at each fold's MDL
-stop minus the curve's minimum. Every number and n: [results/report.md](results/report.md).*
+*Bits of search per task, library minus the 13 base symbols, with 95% paired bootstrap intervals
+over tasks; unsolved tasks count as 17 bits. ¹ 12 of the 23 are from the two folds that built no
+library and cost nothing by construction; on the other 11, +0.32 [0.14, 0.51]. ² Computed after
+the results; 0–14% under four other tie-break orders. ³ A library of 6 abstractions forced past
+MDL's stop (exploratory). ⁴ t-interval: four tasks are too few for a bootstrap. Regret: cost at
+each fold's MDL stop minus the curve's minimum. Numbers: [results/report.md](results/report.md).*
 
 ## How it works
 
@@ -60,11 +65,10 @@ stop minus the curve's minimum. Every number and n: [results/report.md](results/
 4. **Library.** Greedily add the one-hole abstraction (e.g. `hcat(a, flip_lr(a))`) that most
    shortens the definitions plus an adaptive unigram code of the solutions; MDL stops when none
    does. This is Stitch at arity one, or byte-pair encoding on trees. Weights are add-one unigram.
-5. **Evaluation.** Three wake-sleep rounds; five-fold cross-validation over tasks on {base,
-   library at MDL's stop} x {uniform, learned weights}, plus a sweep to 16 abstractions. Sources:
-   400 ARC-AGI-1 training tasks, and 200 + 200 control tasks on real ARC inputs, generated from a
-   planted library of mirrors, rotations and tiles (positive) or as random base programs
-   (negative). ARC-AGI-1 evaluation was searched once.
+5. **Evaluation.** Three wake-sleep rounds; five-fold cross-validation on {base, library at MDL's
+   stop} x {uniform, learned weights}, plus a sweep to 16 abstractions. Sources: 400 ARC-AGI-1
+   training tasks and 200 + 200 control tasks on ARC inputs, from a planted library of mirrors,
+   rotations and tiles (positive) or random base programs (negative); ARC-AGI-1 evaluation once.
 
 ## Predicted versus observed
 
@@ -74,45 +78,51 @@ refuted (full table in [results/report.md](results/report.md)). Those behind the
 | | Prediction | Observed | Verdict |
 |---|---|---|---|
 | P3a | ARC: cost to library-free tasks 0.3–2.0 bits, interval above 0 | 0.15 [0.05, 0.27] | refuted (smaller) |
-| P3b | Learned weights refund at least half of it | −80% [−447, 81] | refuted |
-| P3c | Negative control: 0.05–0.6 bits per abstraction, under a third of that with learned weights | 0.048 [0.028, 0.067]; 0.004 [−0.006, 0.014] | refuted (narrowly) |
-| P4a | Regret of MDL's stop at most 0.25 bits with learned weights, every source | positive control 0.32 [0.19, 0.45] | refuted |
+| P3b | Learned weights refund at least half of it | −80% [−447, 81] | refuted (wide interval) |
+| P3c | Negative control: 0.1–0.4 bits per abstraction (falsified outside 0.05–0.6), under a third of that with learned weights | 0.048 [0.028, 0.067]; 0.004 [−0.006, 0.014] | refuted (the interval includes 0.05) |
+| P4a | Regret of MDL's stop at most 0.25 bits with learned weights, every source | positive control 0.32 [0.19, 0.45]; ARC 0.53 [−0.30, 1.64] | refuted |
 | P4b | Uniform-weight optimum at or below MDL's stop | 10 against 5–7 (positive); 3 against 0–2 (ARC) | refuted |
 | P5a | Positive control: at least +30 points of tasks solved | +22.0 [16.5, 28.0] | refuted |
 | P5b | Positive control, library-using tasks: at most −2 bits | −4.34 [−4.78, −3.91] | confirmed |
 
-P3a is diluted by the two ARC folds that built no library (in the other three: 0.32 [0.14, 0.51],
-exploratory, n = 11). P5a missed because the base symbols already solve 78% of the control.
+P5a missed because the base symbols already solve 78% of the control.
 
 ## More results
 
-- **Why reweighting cannot refund a useful library.** In the positive control the library holds
-  32–48% of the learned probability (uniform share 28–35%), taken from the symbols it absorbs
-  (`hcat` +6.1–6.4 bits, `vcat` +3.2–5.6), so searches that do not need it still try it early.
-  Unused abstractions earn little weight: on negative-control tasks that never use one, each
-  costs 0.139 bits under uniform weights and 0.033 under learned weights (exploratory).
+- **Where the cost comes from.** In the control's library-free searches, 43% of evaluated
+  candidates contain an abstraction under uniform weights and 52% under learned weights (means per
+  task). The rest take as many evaluations as the base search under uniform weights and 0.39 bits
+  fewer under learned weights: the whole cost is trying abstractions, and learned weights raise it
+  by giving the library 32–48% of the probability (uniform share 28–35%; exploratory).
+- **Rarely used abstractions are refunded.** With 6 abstractions in both controls, learned weights
+  refund 78% [74, 83] of the cost when nothing reuses them and 21% [5, 34] for the planted
+  library; among tasks the base search solves within 64 evaluations, 79% and 15% (exploratory).
 - **The length arithmetic** (exploratory). Under uniform weights, 0.65 times each library-free
-  program's change in length predicts 1.01 bits against 0.90 measured in the positive control
-  (r = 0.82 over tasks) and 0.47 against 0.32 on ARC (n = 11). The cost rises with length faster
-  than predicted: 0.58 bits per symbol [0.39, 0.82] against 0.34. Under learned weights the
-  arithmetic predicts 0.47 against 0.74: reweighting adds search beyond what it adds to length.
-- **Bits bound search time.** No fit search, out of 18,844, took more than 2^bits evaluations
-  ([figures/bound.png](figures/bound.png)). Of the median gap of 5.86 bits, 4.70 is Kraft slack
-  and 0.18 observational equivalence. Bits predict log2 evaluations with r = 0.97, at 0.60 bits
-  of search per bit for the library and 0.65 for the weights (the rate used above: no library).
+  program's change in length predicts 1.01 bits against 0.90 measured in the control (r = 0.82)
+  and 0.47 against 0.32 on ARC (n = 11), but the cost rises with length faster than predicted
+  (0.58 bits per symbol [0.39, 0.82] against 0.34). Under learned weights it predicts 0.47
+  against 0.74: the target barely lengthens, but more of the search goes to abstractions.
+- **Bits bound search time.** The counting bound holds, as it must by construction, on all 17,290
+  distinct fit searches ([figures/bound.png](figures/bound.png)); of the median 5.86-bit gap, 4.70
+  is Kraft slack and 0.18 observational equivalence. Bits predict log2 evaluations (r = 0.97) at
+  0.60 bits of search per bit for the library and 0.65 for the weights, the rate used above.
 - **The loop on all 400 training tasks** fits 26, 26, then 29 tasks and learns
   `hcat(a, flip_lr(a))` and `vcat(a, flip_ud(a))`, each used by 6. Searched once with them,
-  ARC-AGI-1 evaluation gives 7 solved against 3 for base/uniform, +4 [1, 8]
-  ([figures/solve_rate.png](figures/solve_rate.png) shows solve rate against budget).
+  ARC-AGI-1 evaluation gives 7 solved against 3 for base/uniform: 4 gained and none lost (exact
+  sign test p = 0.125), and learned weights alone also solve 3 of the 4.
 
 ## Limitations
 
 - **Small n on real tasks.** 28 of 400 ARC training tasks are fit at all and 4 use the library;
   two folds built no library and the ARC sweep ends at 3. The controls carry the statistics.
-- **Short programs.** The positive control's library-free tasks are 2–4-node flip and transpose
-  programs; longer programs are unmeasured.
-- **One configuration:** one seed, one greedy order per fold, one budget (2^17), add-one
-  smoothing, unigram weights, one-hole abstractions. Cost counts evaluations, not run time.
+- **Five libraries, one search order.** Intervals resample tasks within five learned libraries;
+  resampling the folds widens the refund's to [−16, 36]%. Four other tie-break orders give costs
+  of 0.71–0.91 (uniform) and 0.71–0.80 bits (learned), savings of 4.2–4.6 and refunds of 0–14%.
+- **One configuration:** one seed for folds and controls, one greedy order per fold, one budget
+  (2^17), add-one smoothing, unigram weights, one-hole abstractions, and library-free programs of
+  only 2–4 nodes. Cost counts evaluations, not run time.
+- **Symbols chosen on the same tasks.** The 13 symbols were picked by inspecting ARC training
+  tasks, which are also the cross-validated tasks; that affects how many are fit, not the 2x2.
 - **Outcome-defined split.** "Uses the library" depends on the programs found (the definition was
   registered); exploratory analyses came after the results (PREDICTIONS.md, Deviations).
 - **Not done:** a by-name comparison with Alford et al. (2021), whose 36 task IDs could not be
@@ -120,36 +130,35 @@ exploratory, n = 11). P5a missed because the base symbols already solve 78% of t
 
 ## Related work and what this adds
 
-- **The bound.** Search in probability order finds a program of probability p in about 1/p steps
-  (Levin, 1973; Orseau et al., 2018, Theorem 3); this repo measures how tight it is on held-out
-  searches. Probe (Barke et al., 2020) rounds costs to the nearest integer, which can break it.
-- **Library and weights.** EC2 compares weights only (62% of held-out list tasks) with library
-  plus weights (79%), with no library-without-reweighting arm, the one that isolates this cost
-  (Ellis et al., 2018). On ARC, DreamCoder reports solve counts only (Alford et al., 2021), and
+- **The bound** (Levin, 1973; Orseau et al., 2018, Theorem 3): search in probability order finds
+  a program of probability p in about 1/p steps. This repo measures how tight it is on held-out
+  searches; Probe (Barke et al., 2020) rounds costs to the nearest integer, which can break it.
+- **Library and weights.** EC2's ablation has weights only (62% of held-out list tasks) and
+  library plus weights (79%) but no library-without-reweighting arm, the one that isolates this
+  cost (Ellis et al., 2018). On ARC, DreamCoder reports solve counts only (Alford et al., 2021);
   later library iterations sometimes hurt (Bober-Irizar and Banerjee, 2024).
-- **The utility problem.** Learned knowledge can slow a problem solver (Minton, 1990; Cropper,
-  2020); neither work prices an abstraction against a reweighting refund.
-- **Compression.** The compressor is Stitch (Bowers et al., 2023) at arity one, or byte-pair
-  encoding (Gage, 1994; Sennrich et al., 2016) on trees. MDL's stop has not, as far as could be
-  found, been tested against held-out search cost; it stops early here, as it charges for writing
-  definitions down, a cost search never pays.
+- **The utility problem:** learned knowledge can slow a problem solver (Minton, 1990; Cropper,
+  2020), but neither prices an abstraction against a reweighting refund.
+- **Compression:** Stitch (Bowers et al., 2023) at arity one, or byte-pair encoding on trees
+  (Gage, 1994; Sennrich et al., 2016). MDL's stop has not, as far as could be found, been tested
+  against held-out search cost.
 
 ## Reproduce
 
 ```bash
-make test        # lint and tests, about 30 s
+make test        # lint and tests, about 40 s
 make reproduce   # every figure, number and verdict from results/, without searching
-make run         # the experiments (about 30 min on 8 cores; needs `make data`)
+make run         # the experiments (about 35 min on 8 cores; needs `make data`)
 make data        # clone ARC-AGI-1 at the pinned commit
 ```
 
-`results/` holds every search (`searches.jsonl`, `transfer.jsonl`), each fold's library sequence
-(`runs.json`) and the control tasks' generating programs (`control_tasks.jsonl`).
+`results/`: every search (`searches.jsonl`, `transfer.jsonl`, `tiebreaks.jsonl`), each fold's
+library sequence (`runs.json`) and the control tasks' generating programs (`control_tasks.jsonl`).
 
 ## What next
 
 - **Task-conditional weights**, e.g. on whether the output is larger than the input: the smallest
   test of whether knowing where an abstraction applies refunds a useful library's cost.
-- **Longer programs:** the cost on library-free programs of 5–10 symbols, where the short
-  programs here suggest it grows faster than the length arithmetic predicts.
+- **Longer programs**, where the cost seems to grow faster than the length arithmetic predicts,
+  and **more libraries** (wake-sleep under several seeds), so intervals cover both.
 - **A stopping rule built for search**, such as MDL without the definition term.

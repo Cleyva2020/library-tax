@@ -196,7 +196,8 @@ mirror or stack (`hcat`/`vcat` of a grid with itself or its flip).
 ## Deviations
 
 Recorded after the experiments ran. The system, the task sources, the budget and the registered
-metrics are unchanged; the outcomes are reported against the predictions above in the README.
+metrics are unchanged. `make reproduce` scores every prediction above against the results, by the
+criteria stated here, in `results/report.md`; the README repeats those behind its main finding.
 
 1. **Identical searches are counted once.** Where MDL kept no abstraction (every negative-control
    fold and two of the five real folds), the library cells are the same searches as the base
@@ -204,11 +205,20 @@ metrics are unchanged; the outcomes are reported against the predictions above i
    P2's library-lever regression, and each such search enters the bound decomposition once.
 2. **Analyses added after seeing the results**, labelled exploratory wherever they appear: the
    real-task tax restricted to folds that built a library; the sweep slope on tasks that no
-   library size or weighting solves with an abstraction; and the learned probability that moves
-   from base ops to abstractions at the MDL stop. The positive control's tax and refund use the
+   library size or weighting solves with an abstraction; the learned probability that moves
+   from base ops to abstractions at the MDL stop; the library-free tax predicted from the change
+   in the found program's length times the weights lever's P2 slope; the P3 tax and refund at a
+   fixed library size in both controls; a bootstrap over folds instead of tasks; t-intervals for
+   samples under ten; an exact sign test for the transfer gain; and the share of evaluated
+   candidates that contain an abstraction. The positive control's tax and refund use the
    registered P3 definitions, applied to a second source.
 3. **Instrument test size.** The plan did not fix the scale of the pipeline test in
    `tests/test_instrument.py`. A 40-task version recovered only 2 of the 6 planted
    abstractions, because with so few programs the adaptive code rarely pays for a new symbol.
    It was enlarged to 150 tasks at budget 2^12 before the experiments in `results/` ran. A
    full-scale check of one positive-control fold during that step recovered all six.
+4. **Tie-break orders.** A later revision gave the search an option to pick another tie-break
+   order and a count of evaluated candidates that contain an abstraction. Neither changes a
+   search in the original order: repeated with it, the 800 held-out positive-control searches
+   match `results/searches.jsonl` exactly. `results/tiebreaks.jsonl` holds the positive control's
+   held-out 2x2 in four further orders, with the libraries and weights fixed.
