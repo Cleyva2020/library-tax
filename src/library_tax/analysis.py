@@ -19,6 +19,7 @@ import numpy as np
 
 from library_tax.experiment import BUDGET, RESULTS
 from library_tax.programs import parse
+from library_tax.search import BASE
 
 LOG2B = math.log2(BUDGET)
 FIGURES = Path("figures")
@@ -135,9 +136,11 @@ PAIRS = {
 }
 
 
-def tax_refund(data: Data, source: str) -> dict:
+def tax_refund(data: Data, source: str, only_with_library: bool = False) -> dict:
     """Tax on library-free tasks with uniform and learned weights, and the share refunded."""
-    rows = [[data.cell(source, t, c) for c in CELLS] for t in data.tasks(source, "free")]
+    ts = data.tasks(source, "free")
+    ts = [t for t in ts if data.k_stop(source, t) > 0] if only_with_library else ts
+    rows = [[data.cell(source, t, c) for c in CELLS] for t in ts]
     rows = [r for r in rows if r[0]["fit"] or r[2]["fit"]]
     tu = np.array([cost(r[2]) - cost(r[0]) for r in rows])
     tl = np.array([cost(r[3]) - cost(r[1]) for r in rows])
@@ -162,7 +165,7 @@ def sweep(data: Data, source: str) -> dict:
         curve = g.mean(axis=0)
         best = int(np.argmin(curve))
         res = dict(curve=curve.tolist(), argmin=best)
-        res["band"] = [boot(np.mean, g[:, k], n=2000) for k in ks]
+        res["band"] = [boot(np.mean, g[:, k]) for k in ks]
         res["slope"] = boot(np.mean, np.array([slope(ks, row) for row in g]))
         for rule in ("k_mdl", "k_uniform"):
             stop = np.array([min(data.k_stop(source, t, rule), ks[-1]) for t in kept], dtype=int)
@@ -170,6 +173,41 @@ def sweep(data: Data, source: str) -> dict:
             res[rule] = dict(regret=float(at_stop.mean() - curve[best]))
             res[rule]["vs_best"] = boot(np.mean, at_stop - g[:, best])
         out[w] = res
+    return out
+
+
+def unused_tax(data: Data, source: str) -> dict:
+    """Sweep slope on tasks that no (k, weighting) solves with an abstraction (exploratory)."""
+    held = [data.held[source, t] for t in data.tasks(source)]
+    ks = np.arange(min(max(k for k, _ in h) for h in held) + 1)
+    free = [h for h in held if any(r["fit"] for r in h.values())]
+    free = [h for h in free if not any(h[k, w]["uses_library"] for k in ks for w in COLOUR)]
+    out: dict = dict(n=len(free))
+    for w in COLOUR:
+        rows = [slope(ks, np.array([cost(h[k, w]) for k in ks])) for h in free]
+        out[w] = boot(np.mean, np.array(rows))
+    return out
+
+
+def unigram(counts: dict, names: tuple) -> dict:
+    total = sum(counts.get(n, 0) for n in names)
+    return {n: (counts.get(n, 0) + 1) / (total + len(names)) for n in names}
+
+
+def absorption(data: Data) -> dict:
+    """Learned probability that moves from base ops to abstractions at the MDL stop."""
+    out = {}
+    for (s, f), r in sorted(data.runs.items()):
+        k = r["k_mdl"]
+        if f < 0 or k == 0:
+            continue
+        names = (*BASE, *(f"f{i + 1}" for i in range(k)))
+        p0, pk = unigram(r["counts"][0], BASE), unigram(r["counts"][k], names)
+        out[f"{s} fold {f}"] = dict(
+            abstraction_mass=sum(pk[n] for n in names[len(BASE) :]),
+            uniform_share=k / len(names),
+            bits_added={b: math.log2(p0[b] / pk[b]) for b in BASE},
+        )
     return out
 
 
@@ -193,7 +231,7 @@ def bound(data: Data) -> dict:
         checked=len(fit),
         n=len(rows),
         pearson=float(np.corrcoef(bits, le)[0, 1]),
-        median={k: boot(np.median, v, n=2000) for k, v in parts.items()},
+        median={k: boot(np.median, v) for k, v in parts.items()},
         points=dict(bits=bits.tolist(), log2_evals=le.tolist(), source=[r["source"] for r in rows]),
     )
 
@@ -217,7 +255,7 @@ def currency(data: Data) -> dict:
         return [*fits, fits[0] - fits[1]]
 
     rng = np.random.default_rng(0)
-    draws = np.array([slopes(rng.integers(0, len(ids), len(ids))) for _ in range(2000)])
+    draws = np.array([slopes(rng.integers(0, len(ids), len(ids))) for _ in range(10_000)])
     out = {}
     for i, (name, est) in enumerate(
         zip((*levers, "difference"), slopes(range(len(ids))), strict=True)
@@ -253,13 +291,25 @@ def is_mirror_or_stack(text: str) -> bool:
 
 
 def transfer(data: Data) -> dict:
-    out: dict = {}
+    """Counts per cell on ARC-AGI-1 evaluation, and the paired gain in tasks solved."""
+    cells: dict = defaultdict(dict)
     for r in data.transfer:
-        c = out.setdefault(f"{'base' if r['k'] == 0 else 'lib'}/{r['weighting']}", defaultdict(int))
-        c["n"] += 1
-        c["fit"] += r["fit"]
-        c["solved"] += r["solved"]
-        c["wrong"] += r["fit"] and not r["solved"]
+        cells[f"{'base' if r['k'] == 0 else 'lib'}/{r['weighting']}"][r["task"]] = r
+    if not cells:
+        return {}
+    out: dict = dict(cells={}, fit_tasks={})
+    for c, recs in cells.items():
+        rs = list(recs.values())
+        out["cells"][c] = dict(
+            n=len(rs),
+            fit=sum(r["fit"] for r in rs),
+            solved=sum(r["solved"] for r in rs),
+            wrong=sum(r["fit"] and not r["solved"] for r in rs),
+        )
+        out["fit_tasks"][c] = sorted(t for t, r in recs.items() if r["fit"])
+    a, b = cells["base/uniform"], cells["lib/learned"]
+    gain = np.array([float(b[t]["solved"]) - float(a[t]["solved"]) for t in sorted(a)])
+    out["solved_gain"] = boot(np.sum, gain)
     return out
 
 
@@ -353,13 +403,13 @@ def report(summary: dict) -> str:
             cells = [summary["differences"][s][w][p] for w in ("all", "uses", "free")]
             out.append(f"| {p} | " + " | ".join(f"{fmt(c)} n={c['n']}" for c in cells) + " |")
         out.append("")
-    tx = summary["tax"]
-    out += ["## Tax and refund, library-free real tasks", ""]
-    out += [f"- tax with uniform weights: {fmt(tx['uniform'])} bits, n={tx['uniform']['n']}"]
-    out += [
-        f"- tax with learned weights: {fmt(tx['learned'])} bits",
-        f"- refund: {fmt(tx['refund'])}",
-    ]
+    out += ["## Tax and refund on library-free held-out tasks", ""]
+    out += ["Tax: change in log2 E, library at the MDL stop minus base, same weighting.", ""]
+    tax = {**summary["tax"], "real, folds that built a library (exploratory)": None}
+    tax[next(reversed(tax))] = summary["tax_with_library"]
+    for s, tx in tax.items():
+        out += [f"- {s}, n={tx['uniform']['n']}: uniform weights {fmt(tx['uniform'])}, "]
+        out[-1] += f"learned weights {fmt(tx['learned'])}, refund {fmt(tx['refund'])}"
     out += ["", "## Library-size sweep", ""]
     for s in SOURCES:
         sw = summary["sweep"][s]
@@ -407,13 +457,25 @@ def report(summary: dict) -> str:
     out += [
         f"- positive, uses library and fit by both: change in log2 E {fmt(summary['uses_both'])}"
     ]
-    if summary["transfer"]:
+    out += ["", "## Exploratory analyses (not registered)", ""]
+    out += ["Sweep slope (bits per abstraction) on tasks that no (k, weighting) solves with an "]
+    out[-1] += "abstraction:"
+    for s, u in summary["unused_tax"].items():
+        out += [f"- {s}, n={u['n']}: uniform {fmt(u['uniform'], 3)}, "]
+        out[-1] += f"learned {fmt(u['learned'], 3)}"
+    out += ["", "Learned probability on abstractions at the MDL stop, and the base ops whose "]
+    out[-1] += "learned cost rises most (bits) once the library is in place:"
+    for run, a in summary["absorption"].items():
+        top = sorted(a["bits_added"].items(), key=lambda kv: -kv[1])[:4]
+        out += [f"- {run}: {a['abstraction_mass']:.2f} (uniform share {a['uniform_share']:.2f}); "]
+        out[-1] += ", ".join(f"{b} {v:+.2f}" for b, v in top)
+    if tr := summary["transfer"]:
         out += ["", "## Transfer to ARC-AGI-1 evaluation (one run)", ""]
-        out += ["| cell | fit | solved | fit-but-wrong |", "|---|---|---|---|"]
-        out += [
-            f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} |"
-            for c, v in summary["transfer"].items()
-        ]
+        out += ["| cell | fit | solved | fit-but-wrong | tasks fit |", "|---|---|---|---|---|"]
+        for c, v in tr["cells"].items():
+            tasks = ", ".join(tr["fit_tasks"][c])
+            out += [f"| {c} | {v['fit']} | {v['solved']} | {v['wrong']} | {tasks} |"]
+        out += ["", f"Tasks solved, lib/learned minus base/uniform: {fmt(tr['solved_gain'], 0)}"]
     return "\n".join(out) + "\n"
 
 
@@ -429,7 +491,10 @@ def main() -> None:
             }
             for s in SOURCES
         },
-        tax=tax_refund(data, "real"),
+        tax={s: tax_refund(data, s) for s in ("real", "positive")},
+        tax_with_library=tax_refund(data, "real", only_with_library=True),
+        unused_tax={s: unused_tax(data, s) for s in SOURCES},
+        absorption=absorption(data),
         sweep={s: sweep(data, s) for s in SOURCES},
         bound=bound(data),
         currency=currency(data),
