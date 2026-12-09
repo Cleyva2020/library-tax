@@ -2,6 +2,31 @@
 
 Generated from results/ by `make reproduce`.
 
+## Predicted versus observed
+
+9 of 18 registered predictions held and 9 were refuted, by the criteria in PREDICTIONS.md.
+
+| | prediction | observed | verdict |
+|---|---|---|---|
+| P0a | positive control: every fold recovers >= 4 of 6 | [6, 4, 4, 5, 5] | confirmed |
+| P0b | negative control: MDL keeps <= 1 per fold | [0, 0, 0, 0, 0] | confirmed |
+| P0c | ARC wake 0 fits 15-45, >= 1 fit-but-wrong | 26 fit, 1 wrong | confirmed |
+| P1a | no search exceeds 2^bits evaluations | 0 of 18844 | confirmed |
+| P1b | median gap in [4, 12] bits | 5.86 [5.67, 6.04] | confirmed |
+| P1c | median OE saving in [1, 4] bits, under half the gap | 0.18 [0.15, 0.27] | refuted |
+| P2 | both slopes in [0.5, 1.0], within 0.3; r >= 0.8 | 0.60, 0.65; r = 0.97 | confirmed |
+| P3a | ARC library-free tax in [0.3, 2.0], CI above 0 | 0.15 [0.05, 0.27] | refuted |
+| P3b | learned weights refund >= 50% of it | -0.80 [-4.47, 0.81] | refuted |
+| P3c | negative sweep: uniform slope in [0.05, 0.6], learned < a third of it | 0.048 [0.028, 0.067]; 0.004 [-0.006, 0.014] | refuted |
+| P4a | learned-weight regret of the MDL stop <= 0.25 in every source | real 0.53 [-0.30, 1.64]; positive 0.32 [0.19, 0.45]; negative 0.00 [0.00, 0.00] | refuted |
+| P4b | uniform optimum <= MDL stop; uniform-code stop regret <= 0.25 | real argmin 3, regret 0.31 [-0.47, 1.40]; positive argmin 10, regret 0.43 [0.20, 0.67]; negative argmin 0, regret 0.00 [0.00, 0.00] | refuted |
+| P5a | positive solve rate gain >= 30 points | 22.0 [16.5, 28.0] points | refuted |
+| P5b | positive library-using tasks: change <= -2 bits | -4.34 [-4.78, -3.91] | confirmed |
+| P6a | negative: library minus base within 0.25 bits, CI includes 0 | 0.00 [0.00, 0.00]; 0.00 [0.00, 0.00] | confirmed |
+| P6b | negative: weights alone change cost by -2.5 to -0.3 | -0.03 [-0.16, 0.10] | refuted |
+| P7 | ARC wake-sleep: fits rise >= 2, final library has a mirror or stack | 26 -> 29; hcat(a, flip_lr(a)), vcat(a, flip_ud(a)) | confirmed |
+| P8 | evaluation: base/uniform fits 5-25, lib/learned at least as many | 4 and 8 | refuted |
+
 ## ARC training: 400 held-out tasks
 
 | cell | fit | solved | fit-but-wrong | mean bits | mean log2 E |
@@ -66,17 +91,17 @@ Tax: change in log2 E, library at the MDL stop minus base, same weighting.
 
 ## Library-size sweep
 
-- real: k_MDL by fold [2, 2, 0, 0, 1], k_U by fold [2, 2, 0, 0, 2]; argmin uniform 3, learned 3
+- real, 29 tasks fit at any size: k_MDL by fold [2, 2, 0, 0, 1], k_U by fold [2, 2, 0, 0, 2]; argmin uniform 3, learned 3
   - learned weights, stop at k_mdl: regret 0.53, vs best 0.53 [-0.30, 1.64]
   - uniform weights, stop at k_mdl: regret 0.43, vs best 0.43 [-0.42, 1.55]
   - uniform weights, stop at k_uniform: regret 0.31, vs best 0.31 [-0.47, 1.40]
   - slope per abstraction: uniform -0.265 [-0.737, 0.109], learned -0.229 [-0.718, 0.160]
-- positive: k_MDL by fold [7, 5, 5, 7, 6], k_U by fold [6, 4, 7, 7, 8]; argmin uniform 10, learned 15
+- positive, 200 tasks fit at any size: k_MDL by fold [7, 5, 5, 7, 6], k_U by fold [6, 4, 7, 7, 8]; argmin uniform 10, learned 15
   - learned weights, stop at k_mdl: regret 0.32, vs best 0.32 [0.19, 0.45]
   - uniform weights, stop at k_mdl: regret 0.56, vs best 0.56 [0.31, 0.83]
   - uniform weights, stop at k_uniform: regret 0.43, vs best 0.43 [0.20, 0.67]
   - slope per abstraction: uniform -0.183 [-0.206, -0.161], learned -0.129 [-0.146, -0.112]
-- negative: k_MDL by fold [0, 0, 0, 0, 0], k_U by fold [0, 0, 0, 0, 0]; argmin uniform 0, learned 0
+- negative, 200 tasks fit at any size: k_MDL by fold [0, 0, 0, 0, 0], k_U by fold [0, 0, 0, 0, 0]; argmin uniform 0, learned 0
   - learned weights, stop at k_mdl: regret -0.00, vs best 0.00 [0.00, 0.00]
   - uniform weights, stop at k_mdl: regret 0.00, vs best 0.00 [0.00, 0.00]
   - uniform weights, stop at k_uniform: regret 0.00, vs best 0.00 [0.00, 0.00]
@@ -119,6 +144,12 @@ Tasks using each abstraction of the final library:
 - positive, uses library and fit by both: change in log2 E -4.34 [-4.78, -3.91]
 
 ## Exploratory analyses (not registered)
+
+Tax on library-free tasks fit by both cells, predicted as the weights lever's exchange rate times the change in the base program's length, against the measured tax (bits of search); tax per node is the slope of the measured tax on program size:
+- real, uniform, n=11: predicted 0.47 [0.33, 0.62], measured 0.32 [0.14, 0.51], measured minus predicted -0.15 [-0.22, -0.08], r = 0.94, tax per node 0.23 [0.20, 0.34] (predicted 0.17 [0.13, 0.20])
+- real, learned, n=11: predicted 0.29 [-0.06, 0.68], measured 0.58 [0.09, 1.12], measured minus predicted 0.28 [0.12, 0.46], r = 0.97, tax per node -0.14 [-0.46, 0.56] (predicted -0.10 [-0.34, 0.53])
+- positive, uniform, n=32: predicted 1.01 [0.93, 1.10], measured 0.90 [0.73, 1.06], measured minus predicted -0.12 [-0.22, -0.01], r = 0.82, tax per node 0.58 [0.39, 0.82] (predicted 0.34 [0.28, 0.40])
+- positive, learned, n=32: predicted 0.47 [0.36, 0.59], measured 0.74 [0.59, 0.88], measured minus predicted 0.27 [0.17, 0.37], r = 0.73, tax per node 0.17 [-0.06, 0.44] (predicted 0.16 [-0.03, 0.37])
 
 Sweep slope (bits per abstraction) on tasks that no (k, weighting) solves with an abstraction:
 - real, n=21: uniform 0.222 [0.173, 0.271], learned 0.215 [0.127, 0.304]

@@ -5323,5 +5323,249 @@
  "mirror_or_stack": [
   "hcat(a, flip_lr(a))",
   "vcat(a, flip_ud(a))"
+ ],
+ "predicted_tax": {
+  "real, uniform": {
+   "predicted": {
+    "est": 0.4687708840023592,
+    "lo": 0.3348363457159709,
+    "hi": 0.6175870376539018,
+    "n": 11
+   },
+   "measured": {
+    "est": 0.3186671324705993,
+    "lo": 0.13896890860471825,
+    "hi": 0.507070625315001,
+    "n": 11
+   },
+   "error": {
+    "est": -0.15010375153175992,
+    "lo": -0.22255569212839976,
+    "hi": -0.0832560968727494,
+    "n": 11
+   },
+   "r": 0.9442549980796516,
+   "per_node": {
+    "est": 0.22976783471811182,
+    "lo": 0.20069207231354463,
+    "hi": 0.33557662044578174,
+    "n": 11
+   },
+   "predicted_per_node": {
+    "est": 0.17432238383268445,
+    "lo": 0.12932123752319055,
+    "hi": 0.20132185302456668,
+    "n": 11
+   }
+  },
+  "real, learned": {
+   "predicted": {
+    "est": 0.29019149962050805,
+    "lo": -0.05952646146061705,
+    "hi": 0.6772995193065807,
+    "n": 11
+   },
+   "measured": {
+    "est": 0.5750844889890551,
+    "lo": 0.08876192380258223,
+    "hi": 1.1158028532695707,
+    "n": 11
+   },
+   "error": {
+    "est": 0.28489298936854696,
+    "lo": 0.11629096718684577,
+    "hi": 0.4612719551431901,
+    "n": 11
+   },
+   "r": 0.972719529950199,
+   "per_node": {
+    "est": -0.1371700249604612,
+    "lo": -0.4645307444397186,
+    "hi": 0.5565638167516688,
+    "n": 11
+   },
+   "predicted_per_node": {
+    "est": -0.09758905460610773,
+    "lo": -0.33618412555474836,
+    "hi": 0.5295574108116017,
+    "n": 11
+   }
+  },
+  "positive, uniform": {
+   "predicted": {
+    "est": 1.0128799457908118,
+    "lo": 0.9284732836415774,
+    "hi": 1.0972866079400463,
+    "n": 32
+   },
+   "measured": {
+    "est": 0.8978197053725321,
+    "lo": 0.7302592641485508,
+    "hi": 1.055207821805312,
+    "n": 32
+   },
+   "error": {
+    "est": -0.11506024041827981,
+    "lo": -0.22478938124267245,
+    "hi": -0.009394416150316815,
+    "n": 32
+   },
+   "r": 0.8218395077391959,
+   "per_node": {
+    "est": 0.577455736027618,
+    "lo": 0.3864287715848369,
+    "hi": 0.8204010696134616,
+    "n": 32
+   },
+   "predicted_per_node": {
+    "est": 0.33648985853432134,
+    "lo": 0.2836107599102819,
+    "hi": 0.4009984329003016,
+    "n": 32
+   }
+  },
+  "positive, learned": {
+   "predicted": {
+    "est": 0.4680733082821176,
+    "lo": 0.3580888697240244,
+    "hi": 0.5857310797628684,
+    "n": 32
+   },
+   "measured": {
+    "est": 0.7360887083946501,
+    "lo": 0.5913105290101438,
+    "hi": 0.8820062014375298,
+    "n": 32
+   },
+   "error": {
+    "est": 0.26801540011253255,
+    "lo": 0.1656719111888624,
+    "hi": 0.36627758534454946,
+    "n": 32
+   },
+   "r": 0.7272637666612826,
+   "per_node": {
+    "est": 0.171181465639515,
+    "lo": -0.057276778899544474,
+    "hi": 0.4432409453916222,
+    "n": 32
+   },
+   "predicted_per_node": {
+    "est": 0.16293990897495306,
+    "lo": -0.028165207405910983,
+    "hi": 0.3662737581748591,
+    "n": 32
+   }
+  }
+ },
+ "verdicts": [
+  [
+   "P0a",
+   "positive control: every fold recovers >= 4 of 6",
+   "[6, 4, 4, 5, 5]",
+   true
+  ],
+  [
+   "P0b",
+   "negative control: MDL keeps <= 1 per fold",
+   "[0, 0, 0, 0, 0]",
+   true
+  ],
+  [
+   "P0c",
+   "ARC wake 0 fits 15-45, >= 1 fit-but-wrong",
+   "26 fit, 1 wrong",
+   true
+  ],
+  [
+   "P1a",
+   "no search exceeds 2^bits evaluations",
+   "0 of 18844",
+   true
+  ],
+  [
+   "P1b",
+   "median gap in [4, 12] bits",
+   "5.86 [5.67, 6.04]",
+   true
+  ],
+  [
+   "P1c",
+   "median OE saving in [1, 4] bits, under half the gap",
+   "0.18 [0.15, 0.27]",
+   false
+  ],
+  [
+   "P2",
+   "both slopes in [0.5, 1.0], within 0.3; r >= 0.8",
+   "0.60, 0.65; r = 0.97",
+   true
+  ],
+  [
+   "P3a",
+   "ARC library-free tax in [0.3, 2.0], CI above 0",
+   "0.15 [0.05, 0.27]",
+   false
+  ],
+  [
+   "P3b",
+   "learned weights refund >= 50% of it",
+   "-0.80 [-4.47, 0.81]",
+   false
+  ],
+  [
+   "P3c",
+   "negative sweep: uniform slope in [0.05, 0.6], learned < a third of it",
+   "0.048 [0.028, 0.067]; 0.004 [-0.006, 0.014]",
+   false
+  ],
+  [
+   "P4a",
+   "learned-weight regret of the MDL stop <= 0.25 in every source",
+   "real 0.53 [-0.30, 1.64]; positive 0.32 [0.19, 0.45]; negative 0.00 [0.00, 0.00]",
+   false
+  ],
+  [
+   "P4b",
+   "uniform optimum <= MDL stop; uniform-code stop regret <= 0.25",
+   "real argmin 3, regret 0.31 [-0.47, 1.40]; positive argmin 10, regret 0.43 [0.20, 0.67]; negative argmin 0, regret 0.00 [0.00, 0.00]",
+   false
+  ],
+  [
+   "P5a",
+   "positive solve rate gain >= 30 points",
+   "22.0 [16.5, 28.0] points",
+   false
+  ],
+  [
+   "P5b",
+   "positive library-using tasks: change <= -2 bits",
+   "-4.34 [-4.78, -3.91]",
+   true
+  ],
+  [
+   "P6a",
+   "negative: library minus base within 0.25 bits, CI includes 0",
+   "0.00 [0.00, 0.00]; 0.00 [0.00, 0.00]",
+   true
+  ],
+  [
+   "P6b",
+   "negative: weights alone change cost by -2.5 to -0.3",
+   "-0.03 [-0.16, 0.10]",
+   false
+  ],
+  [
+   "P7",
+   "ARC wake-sleep: fits rise >= 2, final library has a mirror or stack",
+   "26 -> 29; hcat(a, flip_lr(a)), vcat(a, flip_ud(a))",
+   true
+  ],
+  [
+   "P8",
+   "evaluation: base/uniform fits 5-25, lib/learned at least as many",
+   "4 and 8",
+   false
+  ]
  ]
 }

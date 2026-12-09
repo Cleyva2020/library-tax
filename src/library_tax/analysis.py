@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -18,8 +18,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from library_tax.experiment import BUDGET, RESULTS
-from library_tax.programs import parse
-from library_tax.search import BASE
+from library_tax.programs import HOLE, parse, size
+from library_tax.search import BASE, make_grammar
 
 LOG2B = math.log2(BUDGET)
 FIGURES = Path("figures")
@@ -211,6 +211,42 @@ def absorption(data: Data) -> dict:
     return out
 
 
+def predicted_tax(data: Data, rate: float) -> dict:
+    """Tax predicted from the change in the found program's bits, against the measured tax.
+
+    Exploratory. For each library-free task fit by both cells of a pair, the prediction is
+    `rate` (bits of search per bit) times the change in the base cell's program's length
+    between the two grammars, with the costs the searches used.
+    """
+    out = {}
+    for s in ("real", "positive"):
+        for w in COLOUR:
+            rows = []
+            for t in data.tasks(s, "free"):
+                base, lib = data.cell(s, t, f"base/{w}"), data.cell(s, t, f"lib/{w}")
+                if lib["k"] == 0 or not (base["fit"] and lib["fit"]):
+                    continue
+                counts = [Counter(c) for c in data.runs[s, base["fold"]]["counts"]]
+                names = {f"f{i + 1}": HOLE for i in range(lib["k"])}
+                g0 = make_grammar({}, None if w == "uniform" else counts[0])
+                gk = make_grammar(names, None if w == "uniform" else counts[lib["k"]])
+                prog = parse(base["program"])
+                found = (g0.bits(prog), gk.bits(parse(lib["program"])))
+                if not np.allclose(found, (base["bits"], lib["bits"])):
+                    raise ValueError(f"rebuilt grammar disagrees with the search on {s} {t}")
+                rows.append((gk.bits(prog) - g0.bits(prog), cost(lib) - cost(base), size(prog)))
+            d_bits, measured, nodes = np.array(rows).reshape(-1, 3).T
+            out[f"{s}, {w}"] = dict(
+                predicted=boot(np.mean, rate * d_bits),
+                measured=boot(np.mean, measured),
+                error=boot(np.mean, measured - rate * d_bits),
+                r=float(np.corrcoef(d_bits, measured)[0, 1]),
+                per_node=boot(slope, nodes, measured),
+                predicted_per_node=boot(slope, nodes, rate * d_bits),
+            )
+    return out
+
+
 def bound(data: Data) -> dict:
     """Check the counting bound on every fit record; decompose its gap on the held-out 2x2."""
     fit = [r for r in data.records + data.transfer if r["fit"]]
@@ -375,6 +411,122 @@ def figures(data: Data, summary: dict) -> None:
     plt.close(fig)
 
 
+def verdicts(s: dict) -> list[tuple[str, str, str, bool]]:
+    """Each registered prediction, what was observed, and whether it held (PREDICTIONS.md)."""
+    sw, med, cu, bd = s["sweep"], s["bound"]["median"], s["currency"], s["bound"]
+    rec, kneg = [len(r) for r in s["recovered"].values()], list(s["negative_k_mdl"].values())
+    w0, w2, tax, neg = s["wakes"][0], s["wakes"][-1], s["tax"]["real"], s["differences"]["negative"]
+    held = lambda b: b["est"] <= 0.25 or b["lo"] <= 0  # noqa: E731 (falsified: > 0.25, CI > 0)
+    regret = {src: sw[src]["learned"]["k_mdl"]["vs_best"] for src in SOURCES}
+    u_stop = {src: sw[src]["uniform"]["k_uniform"]["vs_best"] for src in SOURCES}
+    lib, slopes = cu["library"]["est"], (sw["negative"]["uniform"], sw["negative"]["learned"])
+    tr = s["transfer"]["cells"] if s["transfer"] else {}
+    base_fit, lib_fit = (tr.get(c, {}).get("fit", -1) for c in ("base/uniform", "lib/learned"))
+    nl = [neg["all"][f"library ({w})"] for w in COLOUR]
+    return [
+        ("P0a", "positive control: every fold recovers >= 4 of 6", str(rec), min(rec) >= 4),
+        ("P0b", "negative control: MDL keeps <= 1 per fold", str(kneg), max(kneg) <= 1),
+        (
+            "P0c",
+            "ARC wake 0 fits 15-45, >= 1 fit-but-wrong",
+            f"{w0['fit']} fit, {w0['wrong']} wrong",
+            15 <= w0["fit"] <= 45 and w0["wrong"] >= 1,
+        ),
+        (
+            "P1a",
+            "no search exceeds 2^bits evaluations",
+            f"{bd['violations']} of {bd['checked']}",
+            bd["violations"] == 0,
+        ),
+        ("P1b", "median gap in [4, 12] bits", fmt(med["total"]), 4 <= med["total"]["est"] <= 12),
+        (
+            "P1c",
+            "median OE saving in [1, 4] bits, under half the gap",
+            fmt(med["oe"]),
+            1 <= med["oe"]["est"] <= 4 and med["oe"]["est"] < med["total"]["est"] / 2,
+        ),
+        (
+            "P2",
+            "both slopes in [0.5, 1.0], within 0.3; r >= 0.8",
+            f"{lib:.2f}, {cu['weights']['est']:.2f}; r = {bd['pearson']:.2f}",
+            all(0.5 <= cu[k]["est"] <= 1 for k in ("library", "weights"))
+            and abs(cu["difference"]["est"]) < 0.3
+            and bd["pearson"] >= 0.8,
+        ),
+        (
+            "P3a",
+            "ARC library-free tax in [0.3, 2.0], CI above 0",
+            fmt(tax["uniform"]),
+            0.3 <= tax["uniform"]["est"] <= 2 and tax["uniform"]["lo"] > 0,
+        ),
+        (
+            "P3b",
+            "learned weights refund >= 50% of it",
+            fmt(tax["refund"]),
+            tax["refund"]["est"] >= 0.5,
+        ),
+        (
+            "P3c",
+            "negative sweep: uniform slope in [0.05, 0.6], learned < a third of it",
+            f"{fmt(slopes[0]['slope'], 3)}; {fmt(slopes[1]['slope'], 3)}",
+            0.05 <= slopes[0]["slope"]["est"] <= 0.6
+            and slopes[1]["slope"]["est"] < slopes[0]["slope"]["est"] / 3,
+        ),
+        (
+            "P4a",
+            "learned-weight regret of the MDL stop <= 0.25 in every source",
+            "; ".join(f"{k} {fmt(v)}" for k, v in regret.items()),
+            all(map(held, regret.values())),
+        ),
+        (
+            "P4b",
+            "uniform optimum <= MDL stop; uniform-code stop regret <= 0.25",
+            "; ".join(
+                f"{k} argmin {sw[k]['uniform']['argmin']}, regret {fmt(v)}"
+                for k, v in u_stop.items()
+            ),
+            all(sw[k]["uniform"]["argmin"] <= max(sw[k]["k_mdl"].values()) for k in SOURCES)
+            and all(map(held, u_stop.values())),
+        ),
+        (
+            "P5a",
+            "positive solve rate gain >= 30 points",
+            fmt({k: 100 * v for k, v in s["solve_gain"].items()}, 1) + " points",
+            s["solve_gain"]["est"] >= 0.3,
+        ),
+        (
+            "P5b",
+            "positive library-using tasks: change <= -2 bits",
+            fmt(s["uses_both"]),
+            s["uses_both"]["est"] <= -2,
+        ),
+        (
+            "P6a",
+            "negative: library minus base within 0.25 bits, CI includes 0",
+            "; ".join(fmt(b) for b in nl),
+            all(abs(b["est"]) <= 0.25 and b["lo"] <= 0 <= b["hi"] for b in nl),
+        ),
+        (
+            "P6b",
+            "negative: weights alone change cost by -2.5 to -0.3",
+            fmt(neg["all"]["weights (base)"]),
+            -2.5 <= neg["all"]["weights (base)"]["est"] <= -0.3,
+        ),
+        (
+            "P7",
+            "ARC wake-sleep: fits rise >= 2, final library has a mirror or stack",
+            f"{w0['fit']} -> {w2['fit']}; {', '.join(s['mirror_or_stack']) or 'none'}",
+            w2["fit"] - w0["fit"] >= 2 and bool(s["mirror_or_stack"]),
+        ),
+        (
+            "P8",
+            "evaluation: base/uniform fits 5-25, lib/learned at least as many",
+            f"{base_fit} and {lib_fit}",
+            5 <= base_fit <= 25 and lib_fit >= base_fit,
+        ),
+    ]
+
+
 def fmt(b: dict, digits: int = 2) -> str:
     if b.get("est") is None:
         return "n/a"
@@ -384,6 +536,14 @@ def fmt(b: dict, digits: int = 2) -> str:
 def report(summary: dict) -> str:
     """The summary as markdown tables, so every README number has a visible source."""
     out = ["# Results report", "", "Generated from results/ by `make reproduce`.", ""]
+    v = summary["verdicts"]
+    held = sum(ok for *_, ok in v)
+    out += ["## Predicted versus observed", ""]
+    out += [f"{held} of {len(v)} registered predictions held and {len(v) - held} were refuted, "]
+    out[-1] += "by the criteria in PREDICTIONS.md."
+    out += ["", "| | prediction | observed | verdict |", "|---|---|---|---|"]
+    out += [f"| {i} | {p} | {o} | {'confirmed' if ok else 'refuted'} |" for i, p, o, ok in v]
+    out.append("")
     for s in SOURCES:
         t = summary["table"][s]
         out += [f"## {TITLE[s]}: {t['n']} held-out tasks", ""]
@@ -413,7 +573,8 @@ def report(summary: dict) -> str:
     out += ["", "## Library-size sweep", ""]
     for s in SOURCES:
         sw = summary["sweep"][s]
-        out += [f"- {s}: k_MDL by fold {list(sw['k_mdl'].values())}, k_U by fold "]
+        out += [f"- {s}, {sw['n']} tasks fit at any size: k_MDL by fold "]
+        out[-1] += f"{list(sw['k_mdl'].values())}, k_U by fold "
         out[-1] += f"{list(sw['k_uniform'].values())}; argmin uniform {sw['uniform']['argmin']}, "
         out[-1] += f"learned {sw['learned']['argmin']}"
         for w, rule in (("learned", "k_mdl"), ("uniform", "k_mdl"), ("uniform", "k_uniform")):
@@ -458,6 +619,17 @@ def report(summary: dict) -> str:
         f"- positive, uses library and fit by both: change in log2 E {fmt(summary['uses_both'])}"
     ]
     out += ["", "## Exploratory analyses (not registered)", ""]
+    out += ["Tax on library-free tasks fit by both cells, predicted as the weights lever's "]
+    out[-1] += "exchange rate times the change in the base program's length, against the measured"
+    out[-1] += (
+        " tax (bits of search); tax per node is the slope of the measured tax on program size:"
+    )
+    for k, pt in summary["predicted_tax"].items():
+        out += [f"- {k}, n={pt['measured']['n']}: predicted {fmt(pt['predicted'])}, "]
+        out[-1] += f"measured {fmt(pt['measured'])}, measured minus predicted {fmt(pt['error'])}, "
+        out[-1] += f"r = {pt['r']:.2f}, tax per node {fmt(pt['per_node'])} "
+        out[-1] += f"(predicted {fmt(pt['predicted_per_node'])})"
+    out.append("")
     out += ["Sweep slope (bits per abstraction) on tasks that no (k, weighting) solves with an "]
     out[-1] += "abstraction:"
     for s, u in summary["unused_tax"].items():
@@ -507,6 +679,8 @@ def main() -> None:
     )
     final = summary["wakes"][-1]["library"].values()
     summary["mirror_or_stack"] = [b for b in final if is_mirror_or_stack(b)]
+    summary["predicted_tax"] = predicted_tax(data, summary["currency"]["weights"]["est"])
+    summary["verdicts"] = verdicts(summary)
     figures(data, summary)
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1))
     (RESULTS / "report.md").write_text(report(summary))
