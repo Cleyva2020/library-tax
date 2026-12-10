@@ -335,3 +335,56 @@ the same mean with uniform weights.
 - **Confirmations that could not fail.** P1a holds by the construction of the search order, and
   P6a follows from P0b: with no abstractions, the library cells are the base searches. The report
   marks both.
+
+## Third addendum: by-use weights given to the wrong group
+
+Registered on 2026-12-10, before any search with the weighting below. Everything above this
+section, and every file in `results/` written before it, stays as it is.
+
+**Question.** The by-use weights give back most of the library's cost because the search is told
+each task's group. A recogniser of the group makes mistakes. What does one mistake cost in each
+direction, and how often may a recogniser be wrong before it does no better than context-free
+learned weights?
+
+**Design.** Positive control only, one new arm, *by use, swapped*: every held-out task is searched
+with the library at the MDL stop and the by-use weights of the group it does not belong to.
+The groups, the weights (fit per fold on training tasks by their true use, add-one, the same
+minimum-group rule), the five tie-break orders and the budget are those of the by-use arm; no
+base-grammar cell is run. 200 tasks × 5 orders = 1,000 searches, run once
+(`src/library_tax/swapped.py`, `results/swapped.jsonl`). A recogniser that sends each task to
+the wrong group with probability q gives it the right-group cost with probability 1 − q and the
+swapped cost with probability q, so every error rate follows from the two arms.
+
+**Measures.** A task's cost is log2 E of its library-cell search, averaged over the five orders;
+a task not fit within the budget counts as 17 bits. Right = the by-use arm, usage = learned
+weights without groups (`results/tiebreaks.jsonl`), swapped = the new arm. The 32 registered
+library-free and 168 library-using tasks.
+
+- G: usage minus right, mean over library-free tasks (what correct routing saves them).
+- L: swapped minus right, mean over library-using tasks (what misrouting costs them).
+- The other way round: swapped minus usage on library-free tasks, and usage minus right on
+  library-using tasks.
+- q* = (C_usage − C_right) / (C_swapped − C_right), with C the mean over all 200 tasks: the
+  misrouting rate, applied to every task, at which the recogniser's mean cost equals usage
+  weights'. Also the break-even when only library-using tasks are misrouted:
+  (C_usage − C_right) × 200 / Σ over library-using tasks of (swapped − right).
+- The number of swapped searches that do not fit.
+- 95% intervals: bootstrap over the 200 tasks (10,000 resamples, seed 0, as elsewhere), and over
+  the five folds beside it. G and L are taken on the library-free and library-using tasks within
+  each resample.
+
+**Predictions.** Each verdict is Confirmed, Refuted or Inconclusive, on the intervals over tasks.
+
+- **R1.** Wrongly withholding the library costs more than rightly withholding it saves: L > G.
+  Expected L about 2 bits and G about 0.6, because add-one smoothing leaves an abstraction about
+  4 bits dearer in the library-free group's weights than in its own group's, and a bit of length
+  costs about 0.6 bits of search. Confirmed if the 95% interval of L − G lies above 0; Refuted if
+  it lies below 0; Inconclusive otherwise.
+- **R2.** A recogniser must be right more than four times in five to beat having none:
+  q* < 0.20. Expected near 0.1, because library-using tasks are five times as common as
+  library-free ones and each misrouted one costs L. Confirmed if the 95% interval of q* lies
+  below 0.20; Refuted if it lies above 0.20; Inconclusive otherwise.
+
+Every other quantity above is reported without a rule. The negative control and ARC are not run
+for this arm. This arm and these numbers are the whole of this addendum: nothing is added after
+them, whatever the result.
