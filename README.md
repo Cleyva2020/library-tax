@@ -33,12 +33,12 @@ the results, and other orderings of equal-cost programs give 0–14% instead of 
 test was registered before it ran ([addendum](PREDICTIONS.md)), and all five orderings give
 70–76%. But in this control the shape nearly decides library use: of the held-out tasks whose
 output is larger than the input, 128 use the library and 1 does not, against 24 and 24 for outputs
-of the same size and 16 and 7 for smaller ones (counted after the results; the library-free tasks
-are all rotations, which keep a grid's area, while the planted mirrors and tiles enlarge it). The
-76% shows what weights of this form give back when one look at the task is this informative; it
-is not evidence about real tasks. Real ARC tasks, where the tests were registered, agree in
-direction on small samples (11 informative tasks for the cost, 4 for the saving) and leave the
-refund undetermined.
+of the same size and 16 and 7 for smaller ones (counted after the results; every library-free task
+is a rotation, which keeps a grid's area, though in 8 of the 32 it rotates a half, a crop or an
+enlarged copy; the planted mirrors and tiles enlarge a grid). The 76% shows what weights of this
+form give back when one look at the task is this informative; it is not evidence about real tasks.
+Real ARC tasks, where the tests were registered, agree in direction on small samples (11
+informative tasks for the cost, 4 for the saving) and leave the refund undetermined.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
