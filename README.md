@@ -9,14 +9,14 @@ whether learning the symbol probabilities (the *weights*) from past solutions re
 **Example.** On ARC grid puzzles, `hcat(x, flip_lr(x))` places a grid beside its mirror image.
 Learned as an abstraction `f1`, that program shrinks from four symbols to two, `f1(x)`, and the
 search reaches it sooner. Every other task pays for the new symbols. With 13 equally likely
-symbols each costs log2 13 ≈ 3.70 bits; with 6 abstractions added, log2 19 ≈ 4.25 bits. A
-program that does not use the library, such as the three-symbol `crop(flip_ud(x))`, becomes 1.6
-bits longer.
+symbols each costs log2 13 ≈ 3.70 bits; with 6 abstractions added, log2 19 ≈ 4.25 bits. The search
+keeps costs in eighths of a bit, so it charges 3.75 and 4.25, and a program that does not use the
+library, such as the three-symbol `crop(flip_ud(x))`, becomes 1.5 bits longer.
 
 **Bits of search.** Search cost is log2 of the number of programs evaluated before a solution is
 found, so one bit is a factor of two in evaluations. When the library changes, a bit of program
-length costs about 0.6 bits of search here, so that program should take about 1 bit more search:
-twice the evaluations.
+length costs about 0.6 bits of search here, so that program should take about 0.9 bits more
+search: nearly twice the evaluations.
 
 **Finding.** In a synthetic control (200 held-out tasks built from a planted library), the learned
 library saves the 168 tasks that use it **4.4 bits** of search and costs the other 32 **0.84
@@ -29,14 +29,16 @@ abstraction the learner recovered. A broader sample comes from a control with no
 0.85 [0.67, 1.02] on the 180 tasks whose generating program contains none of a forced library's
 six abstractions. Learning the weights gives back **11%** of the cost averaged over the
 orderings (95% interval −5% to 27% over tasks, −10% to 26% over folds; 18% [0, 33] in the
-registered ordering), which cannot be told from zero. The learned weights shorten these tasks'
+registered ordering), which cannot be told from zero, and the interval's upper end (27% over
+tasks, 26% over folds) is well below one half. The learned weights shorten these tasks'
 programs, giving back 54% [42, 64] of the added length, but barely shorten the search for them:
 a context-free prior gives a useful abstraction the same high weight on every task. Weights fit
 separately for tasks whose output grid is larger than, the same size as, or smaller than the
 input give back **73%** [61, 86] and save library-using tasks as much as usage-based weights do;
 weights that knew exactly which tasks use the library give back 87% [80, 94]. In the same control,
 minimum description length (MDL), the usual rule for choosing abstractions, stops adding them
-before held-out search cost stops falling.
+before held-out search cost stops falling. That is shown only in a control whose programs chain 1
+to 3 planted abstractions; on ARC the regret's interval includes zero.
 
 **How far to trust it.** The averages over orderings, the two broader estimates and the length
 comparison were computed after the results ([second addendum](PREDICTIONS.md)). The task-shape
@@ -141,6 +143,8 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   refund 78% [74, 83] of the cost when the generator plants no reuse (each abstraction is still
   used 2–13 times in its fold's training corpus) and 21% [5, 34] for the planted
   library; among tasks the base search solves within 64 evaluations, 79% and 15% (exploratory).
+  The two figures also come from different tasks, random base programs against rotations, so the
+  contrast does not isolate how often an abstraction is used.
 - **The length arithmetic** (exploratory). Under uniform weights, 0.65 times each library-free
   program's change in length predicts 1.01 bits against 0.90 measured in the control (r = 0.82)
   and 0.47 against 0.32 on ARC (n = 11), but the cost rises with length faster than predicted
@@ -172,6 +176,13 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   evaluation but runs every op of its body. Counted in primitive operations (computed after the
   results), the control's cost is 1.23 bits [1.02, 1.42] instead of 0.90, the saving 3.94 instead
   of 4.32, and the refund 17% instead of 18%.
+- **One search procedure.** Every search enumerates programs in cost order, so the low refund in
+  search may belong to that procedure; no other was run.
+- **Building the library is free.** The searches that built the library and the weights are
+  charged to no arm; every held-out search has the same 2^17 budget.
+- **The regret's minimum is chosen on the same data.** The regret subtracts the lowest point of the
+  held-out curve, which biases it upward, and its bootstrap keeps that point fixed, so the interval
+  leaves out the choice.
 - **Symbols chosen on the same tasks.** The 13 symbols were picked by inspecting ARC training
   tasks, which are also the cross-validated tasks; that affects how many are fit, not the 2x2.
 - **Outcome-defined split.** "Uses the library" depends on the programs found (the definition was
