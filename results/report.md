@@ -267,3 +267,23 @@ Negative, library of 6 forced past MDL's stop (each abstraction used 2 to 13 tim
 - hcat costs 8.12 to 8.62 bits in these weights against 2.88 to 3.00 in base learned weights
 
 **ARC.** Library-using tasks with a wrong program: 445eab21; saving on the other 3, uniform weights, t-interval: -4.36 [-9.11, 0.39]. Evaluation, lib/learned against base/learned: gained bc4146bd, lost none.
+
+## By-use weights given to the wrong group (third addendum)
+
+Positive control, registered in PREDICTIONS.md before the searches ran. Library at the MDL stop; each task's log2 E averaged over five tie-break orders; tasks not fit count as 17 bits. 200 tasks, 168 library-using; 0 of 1000 swapped searches did not fit. 95% intervals over tasks, then folds.
+
+- G: library-free tasks, usage minus right group (bits): 1.30 [1.07, 1.53], folds [1.12, 1.40]
+- L: library-using tasks, wrong group minus right group (bits): 1.87 [1.63, 2.10], folds [1.49, 2.27]
+- L - G: 0.56 [0.24, 0.90], folds [0.15, 1.00]
+- library-free tasks, wrong group minus usage (bits): 0.65 [0.52, 0.78], folds [0.49, 0.76]
+- library-using tasks, usage minus right group (bits): 0.09 [0.05, 0.14], folds [0.02, 0.16]
+- mean over all tasks: right group: 5.64 [5.19, 6.08], folds [5.39, 5.89]
+- mean over all tasks: usage weights: 5.92 [5.51, 6.34], folds [5.71, 6.11]
+- mean over all tasks: wrong group: 7.52 [7.09, 7.95], folds [7.23, 7.79]
+- q*: break-even misrouting rate, every task: 0.15 [0.11, 0.19], folds [0.08, 0.19]
+- q*: break-even misrouting rate, library-using tasks only: 0.18 [0.13, 0.25], folds [0.09, 0.25]
+
+| | prediction | observed | verdict |
+|---|---|---|---|
+| R1 | L - G above 0 | 0.56 [0.24, 0.90], folds [0.15, 1.00] | confirmed |
+| R2 | q* below 0.20 | 0.15 [0.11, 0.19], folds [0.08, 0.19] | confirmed |

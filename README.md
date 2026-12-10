@@ -35,7 +35,13 @@ programs, giving back 54% [42, 64] of the added length, but barely shorten the s
 a context-free prior gives a useful abstraction the same high weight on every task. Weights fit
 separately for tasks whose output grid is larger than, the same size as, or smaller than the
 input give back **73%** [61, 86] and save library-using tasks as much as usage-based weights do;
-weights that knew exactly which tasks use the library give back 87% [80, 94]. In the same control,
+weights that knew exactly which tasks use the library give back 87% [80, 94]. A recogniser that
+sometimes sends a task to the wrong group pays for each mistake (registered before it ran,
+[third addendum](PREDICTIONS.md)): a library-using task searched with the library-free group's
+weights loses 1.87 bits [1.63, 2.10], more than the 1.30 [1.07, 1.53] that a library-free task
+gains from its own group's, and all 1,000 such searches still fit. Misrouting every task at the same rate,
+the recogniser beats context-free learned weights only while it errs on fewer than 15% [11, 19]
+of tasks (18% [13, 25] if only library-using tasks are misrouted). In the same control,
 minimum description length (MDL), the usual rule for choosing abstractions, stops adding them
 before held-out search cost stops falling. That is shown only in a control whose programs chain 1
 to 3 planted abstractions; on ARC the regret's interval includes zero.
@@ -107,8 +113,9 @@ Committed before any experiment ran ([PREDICTIONS.md](PREDICTIONS.md)): 9 of 18 
 refuted (full table in [results/report.md](results/report.md)). Two of the nine could not have
 failed: P1a holds by the construction of the search order, and P6a follows from P0b, because with
 no abstractions the library cells are the base searches. An addendum registered three more
-(A1–A3) after those results and before the task-shape searches, and all three held. Those behind
-the finding:
+(A1–A3) after those results and before the task-shape searches, and all three held; a third
+registered two more (R1, R2) before the searches with misrouted weights, and both held. Those
+behind the finding:
 
 | | Prediction | Observed | Verdict |
 |---|---|---|---|
@@ -122,6 +129,8 @@ the finding:
 | A1 | Positive control: weights fit by output shape refund at least 20 points more of the cost than usage weights | +58 points [38, 79] | confirmed |
 | A2 | By-shape weights save library-using tasks as much as usage weights, to within 0.25 bits | 0.00 [−0.07, 0.07] | confirmed |
 | A3 | Weights fit by library use, a reference no real system could use, refund at least half of the cost | 87% [81, 94] | confirmed |
+| R1 | By-use weights of the wrong group cost a library-using task more than the right group's save a library-free task | 0.56 [0.24, 0.90] bits more | confirmed |
+| R2 | A recogniser must misroute fewer than one task in five to beat context-free weights | break-even 0.15 [0.11, 0.19] | confirmed |
 
 P5a missed because the base symbols already solve 78% of the control. The intervals for A1–A3
 resample tasks, but the 32 library-free tasks form 23 groups that share a fold and a generating
