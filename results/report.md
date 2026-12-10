@@ -11,7 +11,7 @@ Generated from results/ by `make reproduce`.
 | P0a | positive control: every fold recovers >= 4 of 6 | [6, 4, 4, 5, 5] | confirmed |
 | P0b | negative control: MDL keeps <= 1 per fold | [0, 0, 0, 0, 0] | confirmed |
 | P0c | ARC wake 0 fits 15-45, >= 1 fit-but-wrong | 26 fit, 1 wrong | confirmed |
-| P1a | no search exceeds 2^bits evaluations | 0 of 17290 | confirmed |
+| P1a | no search exceeds 2^bits evaluations | 0 of 17290 | confirmed (could not fail: the search order makes it true by construction) |
 | P1b | median gap in [4, 12] bits | 5.86 [5.67, 6.04] | confirmed |
 | P1c | median OE saving in [1, 4] bits, under half the gap | 0.18 [0.15, 0.27] | refuted |
 | P2 | both slopes in [0.5, 1.0], within 0.3; r >= 0.8 | 0.60, 0.65; r = 0.97 | confirmed |
@@ -22,7 +22,7 @@ Generated from results/ by `make reproduce`.
 | P4b | uniform optimum <= MDL stop; uniform-code stop regret <= 0.25 | real argmin 3, regret 0.31 [-0.47, 1.40]; positive argmin 10, regret 0.43 [0.20, 0.67]; negative argmin 0, regret 0.00 [0.00, 0.00] | refuted |
 | P5a | positive solve rate gain >= 30 points | 22.0 [16.5, 28.0] points | refuted |
 | P5b | positive library-using tasks: change <= -2 bits | -4.34 [-4.78, -3.91] | confirmed |
-| P6a | negative: library minus base within 0.25 bits, CI includes 0 | 0.00 [0.00, 0.00]; 0.00 [0.00, 0.00] | confirmed |
+| P6a | negative: library minus base within 0.25 bits, CI includes 0 | 0.00 [0.00, 0.00]; 0.00 [0.00, 0.00] | confirmed (could not fail once P0b held: with no abstractions the library cells are the base searches) |
 | P6b | negative: weights alone change cost by -2.5 to -0.3 | -0.03 [-0.16, 0.10] | refuted |
 | P7 | ARC wake-sleep: fits rise >= 2, final library has a mirror or stack | 26 -> 29; hcat(a, flip_lr(a)), vcat(a, flip_ud(a)) | confirmed |
 | P8 | evaluation: base/uniform fits 5-25, lib/learned at least as many | 4 and 8 | refuted |
@@ -233,3 +233,37 @@ Without a verdict: A1 in bits (usage cost minus by-shape cost) 0.52 [0.36, 0.66]
 Computed after the results (descriptions; the verdicts use the intervals above):
 - held-out tasks by shape, library-using and library-free: larger 128 and 1, same 24 and 24, smaller 16 and 7
 - the 32 library-free tasks form 23 groups that share a fold and a generating program; resampling groups instead of tasks: A1 0.58 [0.37, 0.83]; usage refund 0.18 [-0.05, 0.36]; by shape refund 0.76 [0.61, 0.89]; by use refund 0.87 [0.79, 0.96]
+
+## Computed after the results (second addendum)
+
+All exploratory: none of these was registered before the results. Positive control unless stated; refunds are 1 - mean learned cost / mean uniform cost.
+
+**Five tie-break orders, registered split** (32 library-free tasks in every order, 5 folds). Each task's cost averaged over the orders; intervals resample tasks, then folds.
+
+- uniform cost 0.84 [0.75, 0.94], folds 0.84 [0.71, 0.94]; by order 0.90, 0.76, 0.93, 0.88, 0.73
+- usage: cost 0.75 [0.60, 0.89]; refund 11% [-5, 27], folds 11% [-10, 26]; given back 0.09 [-0.04, 0.23] bits, folds 0.09 [-0.07, 0.24]; refund by order 18%, 2%, 16%, 16%, 1%
+- by shape: cost 0.22 [0.11, 0.35]; refund 73% [61, 86], folds 73% [65, 86]; given back 0.62 [0.53, 0.70] bits, folds 0.62 [0.49, 0.72]; refund by order 76%, 72%, 72%, 76%, 70%
+- by use: cost 0.11 [0.05, 0.18]; refund 87% [80, 94], folds 87% [81, 91]; given back 0.73 [0.65, 0.81] bits, folds 0.73 [0.59, 0.81]; refund by order 87%, 87%, 86%, 89%, 86%
+- saving on library-using tasks, uniform weights, by order: 4.32, 4.21, 4.65, 4.41, 4.33; mean 4.38
+
+**The library-free tasks.** 32 tasks; generating program uses only rotations: 32; by fold [1, 7, 9, 9, 6]; no hidden abstraction of the generating program recovered in the task's fold: 26; generating program also generates a training task of the fold: 25 (all held-out tasks: 104 of 200).
+
+**Split by the generator.** Positive: tasks whose generating program uses no hidden abstraction their fold recovered, n=26, costs averaged over the five orders: uniform 0.87 [0.77, 0.98], learned 0.77 [0.61, 0.93], refund 11% [-6, 28], folds 11% [-12, 28]; by order 20%, 5%, 16%, 14%, -2%.
+Negative, library of 6 forced past MDL's stop (each abstraction used 2 to 13 times in its fold's training corpus; 71 held-out tasks found a program that uses one):
+- all tasks, n=200: uniform 0.68 [0.48, 0.86], learned 0.07 [-0.03, 0.17], refund 89% [78, 105]
+- found program uses no abstraction, n=129: uniform 1.29 [1.20, 1.37], learned 0.28 [0.22, 0.34], refund 78% [74, 83]
+- generating program contains no abstraction body, n=180: uniform 0.85 [0.67, 1.02], learned 0.16 [0.07, 0.25], refund 81% [73, 90]
+
+**Program length** (library-free tasks fit in all four cells, n=32): the found program lengthens by 1.55 [1.42, 1.68] bits with uniform weights and 0.71 [0.55, 0.89] with learned weights, a refund of 54% [42, 64] in length against 18% [0, 33] in search on the same tasks.
+
+**Primitive operations** (original order; an abstraction candidate counts as one evaluation but runs its body's ops; base searches cost one op per evaluation):
+- cost to library-free tasks, n=32: uniform 0.90 [0.73, 1.06] in evaluations, 1.23 [1.02, 1.42] in ops; learned 0.74 [0.59, 0.88], 1.02 [0.86, 1.18]
+- change on library-using tasks, n=168: uniform -4.32 [-4.73, -3.93] in evaluations, -3.94 [-4.34, -3.55] in ops; learned -3.18 [-3.59, -2.79], -2.83 [-3.24, -2.44]
+- refund: 18% [0, 33] in evaluations, 17% [5, 27] in ops; ops per evaluation, library-free uniform searches: 1.26 [1.22, 1.30]
+
+**Where the learned-weight cost comes from.** The library searched with learned weights but every abstraction's count set to zero (the base ops keep their counts at the MDL stop), by order:
+- minus base, learned weights (the base ops' reweighting): -0.45 [-0.58, -0.32]; -0.44 [-0.57, -0.31]; -0.42 [-0.55, -0.29]; -0.43 [-0.56, -0.30]; -0.43 [-0.56, -0.30]
+- learned-weight library minus it (the abstractions' weight): 1.19 [1.03, 1.34]; 1.19 [1.03, 1.34]; 1.20 [1.05, 1.34]; 1.18 [1.03, 1.32]; 1.16 [1.01, 1.30]
+- hcat costs 8.12 to 8.62 bits in these weights against 2.88 to 3.00 in base learned weights
+
+**ARC.** Library-using tasks with a wrong program: 445eab21; saving on the other 3, uniform weights, t-interval: -4.36 [-9.11, 0.39]. Evaluation, lib/learned against base/learned: gained bc4146bd, lost none.

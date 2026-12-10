@@ -81,7 +81,7 @@ def test_evaluations_never_exceed_the_counting_bound(grammar):
             assert r.before < r.evals <= r.before + r.level_size
 
 
-def test_search_cost_equals_the_cheapest_fitting_program_by_brute_force():
+def test_search_finds_the_cheapest_fitting_program_by_brute_force():
     """Exhaustive enumeration without observational equivalence agrees with the search."""
     grammar = make_grammar({}, Counter({"x": 9, "flip_lr": 4, "hcat": 3, "crop": 2}))
     trees = {1: [X]}

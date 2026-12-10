@@ -10,35 +10,47 @@ whether learning the symbol probabilities (the *weights*) from past solutions re
 Learned as an abstraction `f1`, that program shrinks from four symbols to two, `f1(x)`, and the
 search reaches it sooner. Every other task pays for the new symbols. With 13 equally likely
 symbols each costs log2 13 ≈ 3.7 bits; with 6 abstractions added, log2 19 ≈ 4.2 bits. A program
-that does not use the library, such as the three-symbol `crop(flip_ud(x))`, becomes 1.6 bits
+that does not use the library, such as the three-symbol `crop(flip_ud(x))`, becomes 1.5 bits
 longer.
 
 **Bits of search.** Search cost is log2 of the number of programs evaluated before a solution is
-found, so one bit is a factor of two in evaluations. A bit of program length costs about 0.65
-bits of search here, so that program should take about 1 bit more search: twice the evaluations.
+found, so one bit is a factor of two in evaluations. When the library changes, a bit of program
+length costs about 0.6 bits of search here, so that program should take about 0.9 bits more search:
+nearly twice the evaluations.
 
 **Finding.** In a synthetic control (200 held-out tasks built from a planted library), the learned
-library saves the 168 tasks that use it **4.3 bits** of search and costs the other 32 **0.9
-bits**, on average, about what the example predicts. Learning the weights refunds only **18%** of
-that cost, because a context-free prior gives a useful abstraction the same high weight on every
-task; abstractions that the training solutions rarely use are mostly refunded. Weights fit
-separately for tasks whose output grid is larger than, the same size as, or smaller than the input
-refund **76%** of it, and save library-using tasks as much as usage-based weights do; weights that
-knew exactly which tasks use it refund 87%. In the same control, minimum description length (MDL),
-the usual rule for choosing abstractions, stops adding them before held-out search cost stops
-falling.
+library saves the 168 tasks that use it **4.4 bits** of search and costs the other 32 **0.84
+bits**, on average over five orderings of equal-cost programs (4.2–4.6 and 0.73–0.93 in single
+orderings), about what the example predicts. Those 32 are rotation tasks, and in 26 of them the
+learner missed the rotation, so they are tasks the library should have served, not tasks it has
+nothing to do with. Two broader estimates agree: 0.87 bits [0.77, 0.98] on the 26 tasks whose
+generating program uses no abstraction the learner recovered, and 0.85 [0.67, 1.02] in a control
+with no planted reuse, on the 180 tasks whose generating program contains none of a forced
+library's six abstractions. Learning the weights gives back **11%** of the cost averaged over the
+orderings (95% interval −5% to 27% over tasks, −10% to 26% over folds; 18% [0, 33] in the
+registered ordering), which cannot be told from zero. The learned weights shorten these tasks'
+programs, giving back 54% [42, 64] of the added length, but barely shorten the search for them:
+a context-free prior gives a useful abstraction the same high weight on every task. Weights fit
+separately for tasks whose output grid is larger than, the same size as, or smaller than the
+input give back **73%** [61, 86] and save library-using tasks as much as usage-based weights do;
+weights that knew exactly which tasks use the library give back 87% [80, 94]. In the same control,
+minimum description length (MDL), the usual rule for choosing abstractions, stops adding them
+before held-out search cost stops falling.
 
-**How far to trust it.** The 18% and the comparison with rarely used abstractions were made after
-the results, and other orderings of equal-cost programs give 0–14% instead of 18%. The task-shape
-test was registered before it ran ([addendum](PREDICTIONS.md)), and all five orderings give
-70–76%. But in this control the shape nearly decides library use: of the held-out tasks whose
-output is larger than the input, 128 use the library and 1 does not, against 24 and 24 for outputs
-of the same size and 16 and 7 for smaller ones (counted after the results; every library-free task
-is a rotation, which keeps a grid's area, though in 8 of the 32 it rotates a half, a crop or an
-enlarged copy; the planted mirrors and tiles enlarge a grid). The 76% shows what weights of this
-form give back when one look at the task is this informative; it is not evidence about real tasks.
-Real ARC tasks, where the tests were registered, agree in direction on small samples (11
-informative tasks for the cost, 4 for the saving) and leave the refund undetermined.
+**How far to trust it.** The averages over orderings, the two broader estimates and the length
+comparison were computed after the results ([second addendum](PREDICTIONS.md)). The task-shape
+test was registered before it ran ([addendum](PREDICTIONS.md)), and each ordering gives 70–76%.
+But in this control the output shape nearly decides whether the library is used: of the held-out
+tasks whose output is larger than the input, 128 use the library and 1 does not, against 24 and 24
+for outputs of the same size and 16 and 7 for smaller ones (counted after the results; every
+library-free task is a rotation, which keeps a grid's area, though in 8 of the 32 it rotates a
+half, a crop or an enlarged copy; the planted mirrors and tiles enlarge a grid). And 25 of the 32
+share a generating program with a training task. So the 73% shows what weights of this form give
+back when one look at the task is this informative; it is not evidence about real tasks. Real ARC
+tasks, where the tests were registered, agree only in direction: library-free tasks from the folds
+that built a library pay 0.32 bits [0.14, 0.51] (n = 11). Of the 4 tasks that use the library,
+one (`445eab21`) fits its examples with a wrong program; the saving on the other 3, −4.4 bits
+[−9.1, 0.4], could be zero, and the refund is undetermined.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
@@ -60,11 +72,14 @@ learned weights flatten the average, though tasks that never use one still pay a
 | Tasks solved, base/uniform → library/learned | 25 → 27 | 156 → 200 | 195 → 194 |
 
 *Bits of search per task, library minus the 13 base symbols, with 95% paired bootstrap intervals
-over tasks; unsolved tasks count as 17 bits. ¹ 12 of the 23 are from the two folds that built no
-library and cost nothing by construction; on the other 11, +0.32 [0.14, 0.51]. ² Computed after
-the results; 0–14% under four other tie-break orders. ³ A library of 6 abstractions forced past
-MDL's stop (exploratory). ⁴ t-interval: four tasks are too few for a bootstrap. Regret: cost at
-each fold's MDL stop minus the curve's minimum. Numbers: [results/report.md](results/report.md).*
+over tasks; tasks not fit within the budget count as 17 bits. ¹ 12 of the 23 are from the two folds
+that built no library and cost nothing by construction; on the other 11, +0.32 [0.14, 0.51].
+² Registered tie-break order, computed after the results; 1–16% under four other orders, 11%
+[−5, 27] averaged over all five. ³ A library of 6 abstractions forced past MDL's stop
+(exploratory), on tasks whose found program uses none of them; on the 180 whose generating program
+contains none of them, +0.85 [0.67, 1.02]. ⁴ t-interval: four tasks are too few for a bootstrap;
+one of the four (`445eab21`) is a wrong program, and on the other 3, −4.36 [−9.11, 0.39]. Regret:
+cost at each fold's MDL stop minus the curve's minimum. Numbers: [results/report.md](results/report.md).*
 
 ## How it works
 
@@ -85,7 +100,9 @@ each fold's MDL stop minus the curve's minimum. Numbers: [results/report.md](res
 ## Predicted versus observed
 
 Committed before any experiment ran ([PREDICTIONS.md](PREDICTIONS.md)): 9 of 18 held and 9 were
-refuted (full table in [results/report.md](results/report.md)). An addendum registered three more
+refuted (full table in [results/report.md](results/report.md)). Two of the nine could not have
+failed: P1a holds by the construction of the search order, and P6a follows from P0b, because with
+no abstractions the library cells are the base searches. An addendum registered three more
 (A1–A3) after those results and before the task-shape searches, and all three held. Those behind
 the finding:
 
@@ -93,7 +110,7 @@ the finding:
 |---|---|---|---|
 | P3a | ARC: cost to library-free tasks 0.3–2.0 bits, interval above 0 | 0.15 [0.05, 0.27] | refuted (smaller) |
 | P3b | Learned weights refund at least half of it | −80% [−447, 81] | refuted (wide interval) |
-| P3c | Negative control: 0.1–0.4 bits per abstraction (falsified outside 0.05–0.6), under a third of that with learned weights | 0.048 [0.028, 0.067]; 0.004 [−0.006, 0.014] | refuted (the interval includes 0.05) |
+| P3c | Negative control: 0.1–0.4 bits per abstraction (falsified outside 0.05–0.6), under a third of that with learned weights | 0.048 [0.028, 0.067]; 0.004 [−0.006, 0.014] | refuted (0.048 is below the falsifier's 0.05, and the whole interval is below the predicted 0.1–0.4) |
 | P4a | Regret of MDL's stop at most 0.25 bits with learned weights, every source | positive control 0.32 [0.19, 0.45]; ARC 0.53 [−0.30, 1.64] | refuted |
 | P4b | Uniform-weight optimum at or below MDL's stop | 10 against 5–7 (positive); 3 against 0–2 (ARC) | refuted |
 | P5a | Positive control: at least +30 points of tasks solved | +22.0 [16.5, 28.0] | refuted |
@@ -113,38 +130,52 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   candidates contain an abstraction under uniform weights and 52% under learned weights (means per
   task). The rest take as many evaluations as the base search under uniform weights and 0.39 bits
   fewer under learned weights: the whole cost is trying abstractions, and learned weights raise it
-  by giving the library 32–48% of the probability (uniform share 28–35%; exploratory).
+  by giving the library 32–48% of the probability (uniform share 28–35%; exploratory). With the
+  abstractions' learned counts set to zero and the base ops kept at their learned counts, the
+  library costs these tasks −0.42 to −0.45 bits in every ordering: under learned weights the
+  abstractions' weight costs them about 1.2 bits, and making `hcat` and `vcat` dearer (8.1–8.6 bits
+  against 2.9–3.0) saves them about 0.4 (computed after the results).
 - **Rarely used abstractions are refunded.** With 6 abstractions in both controls, learned weights
-  refund 78% [74, 83] of the cost when nothing reuses them and 21% [5, 34] for the planted
+  refund 78% [74, 83] of the cost when the generator plants no reuse (each abstraction is still
+  used 2–13 times in its fold's training corpus) and 21% [5, 34] for the planted
   library; among tasks the base search solves within 64 evaluations, 79% and 15% (exploratory).
 - **The length arithmetic** (exploratory). Under uniform weights, 0.65 times each library-free
   program's change in length predicts 1.01 bits against 0.90 measured in the control (r = 0.82)
   and 0.47 against 0.32 on ARC (n = 11), but the cost rises with length faster than predicted
   (0.58 bits per symbol [0.39, 0.82] against 0.34). Under learned weights it predicts 0.47
-  against 0.74: the target barely lengthens, but more of the search goes to abstractions.
+  against 0.74: the target lengthens half as much (0.71 against 1.55 bits), but more of the search
+  goes to abstractions.
 - **Bits bound search time.** The counting bound holds, as it must by construction, on all 17,290
   distinct fit searches ([figures/bound.png](figures/bound.png)); of the median 5.86-bit gap, 4.70
   is Kraft slack and 0.18 observational equivalence. Bits predict log2 evaluations (r = 0.97) at
-  0.60 bits of search per bit for the library and 0.65 for the weights, the rate used above.
+  0.60 bits of search per bit for the library (the example's rate) and 0.65 for the weights (the
+  length arithmetic's).
 - **The loop on all 400 training tasks** fits 26, 26, then 29 tasks and learns
   `hcat(a, flip_lr(a))` and `vcat(a, flip_ud(a))`, each used by 6. Searched once with them,
   ARC-AGI-1 evaluation gives 7 solved against 3 for base/uniform: 4 gained and none lost (exact
-  sign test p = 0.125), and learned weights alone also solve 3 of the 4.
+  sign test p = 0.125). Learned weights without the library also solve 3 of the 4, so against
+  them the library adds one task, `bc4146bd`, and loses none.
 
 ## Limitations
 
 - **Small n on real tasks.** 28 of 400 ARC training tasks are fit at all and 4 use the library;
   two folds built no library and the ARC sweep ends at 3. The controls carry the statistics.
 - **Five libraries, one search order.** Intervals resample tasks within five learned libraries;
-  resampling the folds widens the refund's to [−16, 36]%. Four other tie-break orders give costs
-  of 0.71–0.91 (uniform) and 0.71–0.80 bits (learned), savings of 4.2–4.6 and refunds of 0–14%.
+  resampling the folds widens the registered order's refund interval to [−16, 36]%. On the
+  registered 32 tasks the five tie-break orders give costs of 0.73–0.93 bits (uniform weights),
+  savings of 4.2–4.6 and refunds of 18%, 2%, 16%, 16% and 1%.
 - **One configuration:** one seed for folds and controls, one greedy order per fold, one budget
   (2^17), add-one smoothing, unigram weights, one-hole abstractions, and library-free programs of
-  only 2–4 nodes. Cost counts evaluations, not run time.
+  only 2–4 nodes. Cost counts evaluations, not run time: an abstraction candidate is one
+  evaluation but runs every op of its body. Counted in primitive operations (computed after the
+  results), the control's cost is 1.23 bits [1.02, 1.42] instead of 0.90, the saving 3.94 instead
+  of 4.32, and the refund 17% instead of 18%.
 - **Symbols chosen on the same tasks.** The 13 symbols were picked by inspecting ARC training
   tasks, which are also the cross-validated tasks; that affects how many are fit, not the 2x2.
 - **Outcome-defined split.** "Uses the library" depends on the programs found (the definition was
-  registered); exploratory analyses came after the results (PREDICTIONS.md, Deviations).
+  registered); exploratory analyses came after the results (PREDICTIONS.md, Deviations). Split by
+  the generating program instead, the positive control's cost hardly moves (0.87 against 0.84,
+  both averaged over orderings), but the negative control's falls from 1.29 to 0.85 bits.
 - **Not done:** a by-name comparison with Alford et al. (2021), whose 36 task IDs could not be
   found.
 
@@ -175,8 +206,9 @@ make data        # clone ARC-AGI-1 at the pinned commit
 ```
 
 `results/`: every search (`searches.jsonl`, `transfer.jsonl`, `tiebreaks.jsonl`,
-`task_weights.jsonl`), each fold's library sequence (`runs.json`), the control tasks' generating
-programs (`control_tasks.jsonl`), and the addendum's numbers and verdicts (`task_weights.json`).
+`task_weights.jsonl`, `after_results.jsonl`), each fold's library sequence (`runs.json`), the
+control tasks' generating programs (`control_tasks.jsonl`), the addendum's numbers and verdicts
+(`task_weights.json`), and the analyses added after the results (`after_results.json`).
 
 ## What next
 

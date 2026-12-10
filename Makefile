@@ -21,6 +21,7 @@ run: data/arc-agi-1/data
 	$(PY) -m library_tax.experiment transfer
 	$(PY) -m library_tax.experiment tiebreaks
 	$(PY) -m library_tax.task_weights
+	$(PY) -m library_tax.after_results
 	$(PY) -m library_tax.analysis
 
 data: data/arc-agi-1/data

@@ -299,3 +299,39 @@ verdict is reported as such.
 2026-12-10, after the results: `results/report.md` adds two descriptions, held-out tasks by shape
 and library use, and intervals that resample groups of library-free tasks sharing a fold and a
 generating program; the verdicts use the intervals registered above.
+
+## Second addendum: analyses added after the results
+
+Recorded on 2026-12-10, after every result above. Nothing here was registered in advance, nothing
+here changes a verdict, and every line above stays as it is. `src/library_tax/after_results.py`
+computes these; its searches (`results/after_results.jsonl`, `make run`) take seconds, and
+`make reproduce` prints the numbers in `results/report.md` under "Computed after the results".
+Positive control unless stated. Refund = 1 − mean library-minus-base cost with the weighting /
+the same mean with uniform weights.
+
+- **Five tie-break orders on the registered split.** For the 32 registered library-free tasks,
+  each task's cost under each weighting (uniform, usage, by shape, by use) is averaged over the
+  five orders in `results/tiebreaks.jsonl` and `results/task_weights.jsonl`, and the refund is
+  taken on those averages. Intervals resample tasks, and separately the five folds. The refund
+  in each order on the same 32 tasks is reported beside it.
+- **Split by the generator.** Positive control: tasks whose generating program uses no hidden
+  abstraction that their fold's library recovered, fit by a uniform-weight cell in every order;
+  cost and refund averaged over the five orders. Negative control, library of six forced past
+  MDL's stop: tasks whose generating program has no subtree that is an instance of one of their
+  fold's six abstraction bodies, beside all tasks and the outcome-defined split.
+- **Program length.** On library-free tasks fit in all four cells: the mean change in the found
+  program's bits, library minus base, under each weighting, and the refund in those bits.
+- **Primitive operations.** The library searches at the MDL stop, original order, rerun with a
+  counter of primitive grid-op calls; a search's cost is the calls per training input plus one for
+  the leaf, so a search without abstractions costs exactly its evaluations. Cost, saving and
+  refund in log2 of that count.
+- **The learned-weight cost split in two.** The library searched with learned weights at the MDL
+  stop but every abstraction's count set to zero (add-one gives it 1/(T+N)), the base ops keeping
+  their counts, in all five orders. Its cost against base with learned weights is the base ops'
+  reweighting; the learned-weight library minus it is the abstractions' weight.
+- **ARC.** The library-using held-out tasks whose library program fits but is wrong on test, the
+  saving on the others with a t-interval, and on ARC-AGI-1 evaluation the tasks lib/learned
+  solves that base/learned does not, and the reverse.
+- **Confirmations that could not fail.** P1a holds by the construction of the search order, and
+  P6a follows from P0b: with no abstractions, the library cells are the base searches. The report
+  marks both.

@@ -738,6 +738,13 @@ def fmt(b: dict, digits: int = 2) -> str:
     return f"{b['est']:.{digits}f} [{b['lo']:.{digits}f}, {b['hi']:.{digits}f}]"
 
 
+CANNOT_FAIL = {  # added after the results: confirmations that could not have gone otherwise
+    "P1a": " (could not fail: the search order makes it true by construction)",
+    "P6a": " (could not fail once P0b held: with no abstractions the library cells are the"
+    " base searches)",
+}
+
+
 def _verdict_lines(summary: dict) -> list[str]:
     v = summary["verdicts"]
     held = sum(ok for *_, ok in v)
@@ -745,7 +752,10 @@ def _verdict_lines(summary: dict) -> list[str]:
     out += [f"{held} of {len(v)} registered predictions held and {len(v) - held} were refuted, "]
     out[-1] += "by the criteria in PREDICTIONS.md."
     out += ["", "| | prediction | observed | verdict |", "|---|---|---|---|"]
-    out += [f"| {i} | {p} | {o} | {'confirmed' if ok else 'refuted'} |" for i, p, o, ok in v]
+    out += [
+        f"| {i} | {p} | {o} | {'confirmed' if ok else 'refuted'}{CANNOT_FAIL.get(i, '')} |"
+        for i, p, o, ok in v
+    ]
     out += ["", "Verdicts score each prediction's stated range and conditions. Scoring by the "]
     out[-1] += "falsification clauses instead, which allow for uncertainty, changes only P1c: its "
     out[-1] += "clause names just the half-the-gap condition, which held."
@@ -992,12 +1002,18 @@ def main() -> None:
     figures(data, summary)
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1))
     (RESULTS / "report.md").write_text(report(summary))
-    from library_tax import task_weights  # it imports this module, so not at the top
+    from library_tax import after_results, task_weights  # they import this module
 
+    text = report(summary)
     if task_weights.PATH.exists():
         s = task_weights.summary(data)
         (RESULTS / "task_weights.json").write_text(json.dumps(s, indent=1))
-        (RESULTS / "report.md").write_text(report(summary) + task_weights.section(data, s))
+        text += task_weights.section(data, s)
+    if after_results.PATH.exists() and task_weights.PATH.exists():
+        s = after_results.summary(data)
+        (RESULTS / "after_results.json").write_text(json.dumps(s, indent=1))
+        text += after_results.section(s)
+    (RESULTS / "report.md").write_text(text)
 
 
 if __name__ == "__main__":
