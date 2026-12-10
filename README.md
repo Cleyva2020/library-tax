@@ -23,17 +23,22 @@ bits**, on average, about what the example predicts. Learning the weights refund
 that cost, because a context-free prior gives a useful abstraction the same high weight on every
 task; abstractions that the training solutions rarely use are mostly refunded. Weights fit
 separately for tasks whose output grid is larger than, the same size as, or smaller than the input
-refund **76%** of it, and save library-using tasks as much as usage-based weights do. That one look
-at the task carries 26–50% of the information about whether the task uses the library in this
-control, and real tasks may offer less; weights that knew exactly which tasks use it refund 87%.
-In the same control, minimum description length (MDL), the usual rule for choosing abstractions,
-stops adding them before held-out search cost stops falling.
+refund **76%** of it, and save library-using tasks as much as usage-based weights do; weights that
+knew exactly which tasks use it refund 87%. In the same control, minimum description length (MDL),
+the usual rule for choosing abstractions, stops adding them before held-out search cost stops
+falling.
 
 **How far to trust it.** The 18% and the comparison with rarely used abstractions were made after
 the results, and other orderings of equal-cost programs give 0–14% instead of 18%. The task-shape
 test was registered before it ran ([addendum](PREDICTIONS.md)), and all five orderings give
-70–76%. Real ARC tasks, where the tests were registered, agree in direction on small samples (11
-informative tasks for the cost, 4 for the saving) and leave the refund undetermined.
+70–76%. But in this control the shape nearly decides library use: of the held-out tasks whose
+output is larger than the input, 128 use the library and 1 does not, against 24 and 24 for outputs
+of the same size and 16 and 7 for smaller ones (counted after the results; the library-free tasks
+are all rotations, which keep a grid's area, while the planted mirrors and tiles enlarge it). The
+76% shows what weights of this form give back when one look at the task is this informative; it
+is not evidence about real tasks. Real ARC tasks, where the tests were registered, agree in
+direction on small samples (11 informative tasks for the cost, 4 for the saving) and leave the
+refund undetermined.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
@@ -80,7 +85,9 @@ each fold's MDL stop minus the curve's minimum. Numbers: [results/report.md](res
 ## Predicted versus observed
 
 Committed before any experiment ran ([PREDICTIONS.md](PREDICTIONS.md)): 9 of 18 held and 9 were
-refuted (full table in [results/report.md](results/report.md)). Those behind the finding:
+refuted (full table in [results/report.md](results/report.md)). An addendum registered three more
+(A1–A3) after those results and before the task-shape searches, and all three held. Those behind
+the finding:
 
 | | Prediction | Observed | Verdict |
 |---|---|---|---|
@@ -91,8 +98,14 @@ refuted (full table in [results/report.md](results/report.md)). Those behind the
 | P4b | Uniform-weight optimum at or below MDL's stop | 10 against 5–7 (positive); 3 against 0–2 (ARC) | refuted |
 | P5a | Positive control: at least +30 points of tasks solved | +22.0 [16.5, 28.0] | refuted |
 | P5b | Positive control, library-using tasks: at most −2 bits | −4.34 [−4.78, −3.91] | confirmed |
+| A1 | Positive control: weights fit by output shape refund at least 20 points more of the cost than usage weights | +58 points [38, 79] | confirmed |
+| A2 | By-shape weights save library-using tasks as much as usage weights, to within 0.25 bits | 0.00 [−0.07, 0.07] | confirmed |
+| A3 | Weights fit by library use, a reference no real system could use, refund at least half of the cost | 87% [81, 94] | confirmed |
 
-P5a missed because the base symbols already solve 78% of the control.
+P5a missed because the base symbols already solve 78% of the control. The intervals for A1–A3
+resample tasks, but the 32 library-free tasks form 23 groups that share a fold and a generating
+program, often with equal costs. Resampling the groups instead gives A1 [37, 83] and A3 [79, 96]
+(computed after the results; the verdicts use the registered intervals).
 
 ## More results
 

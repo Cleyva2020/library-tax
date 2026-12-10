@@ -295,3 +295,7 @@ verdict is reported as such.
   fails, it shows whether the feature or the form of the weights falls short. Confirmed if the
   refund is at least 50% and its interval lies above 0. Refuted if the interval's upper end is
   below 50%. Inconclusive otherwise.
+
+2026-12-10, after the results: `results/report.md` adds two descriptions, held-out tasks by shape
+and library use, and intervals that resample groups of library-free tasks sharing a fold and a
+generating program; the verdicts use the intervals registered above.

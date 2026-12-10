@@ -210,3 +210,26 @@ Small samples, mean with a t-interval:
 
 Tasks solved, lib/learned minus base/uniform: 4 [1, 8]
 (gained 0c786b71, 59341089, 833dafe3, bc4146bd; lost none; exact sign test p = 0.125; of the gained, solved by base/learned without the library: 0c786b71, 59341089, 833dafe3)
+
+## Weights that look at the task (addendum)
+
+Positive control, registered in PREDICTIONS.md before the searches ran. Cost to library-free tasks, saving on library-using tasks (log2 E), original tie-break order, 95% paired bootstrap intervals, then the range over five orders.
+
+| weighting | cost | given back | refund | saving | mean log2 E, base / library |
+|---|---|---|---|---|---|
+| uniform | 0.90 [0.73, 1.06] (0.73 to 0.93) |  |  | 4.32 [3.93, 4.73] (4.21 to 4.65) | 10.36 / 6.87 |
+| usage | 0.74 [0.59, 0.88] (0.72 to 0.78) | 0.16 [0.00, 0.32] (0.01 to 0.16) | 0.18 [0.00, 0.33] (0.01 to 0.18) | 3.18 [2.79, 3.59] (3.18 to 3.20) | 8.49 / 5.93 |
+| by shape | 0.22 [0.10, 0.35] (0.21 to 0.26) | 0.68 [0.53, 0.83] (0.51 to 0.68) | 0.76 [0.63, 0.88] (0.70 to 0.76) | 3.18 [2.78, 3.60] (3.18 to 3.21) | 8.26 / 5.62 |
+| by use | 0.11 [0.05, 0.18] (0.10 to 0.13) | 0.78 [0.64, 0.92] (0.63 to 0.80) | 0.87 [0.81, 0.94] (0.86 to 0.89) | 3.26 [2.85, 3.69] (3.26 to 3.28) | 8.37 / 5.64 |
+
+| | prediction | observed | verdict |
+|---|---|---|---|
+| A1 | by-shape minus usage refund >= 0.20, CI above 0 | 0.58 [0.38, 0.79] (0.56 to 0.70) | confirmed |
+| A2 | by-shape minus usage saving, CI above -0.25 | 0.00 [-0.07, 0.07] (0.00 to 0.02) | confirmed |
+| A3 | by-use refund >= 0.50, CI above 0 | 0.87 [0.81, 0.94] (0.86 to 0.89) | confirmed |
+
+Without a verdict: A1 in bits (usage cost minus by-shape cost) 0.52 [0.36, 0.66] (0.51 to 0.54); the by-shape cost, 0.22 [0.10, 0.35] (0.21 to 0.26), against the length arithmetic's 0.27.
+
+Computed after the results (descriptions; the verdicts use the intervals above):
+- held-out tasks by shape, library-using and library-free: larger 128 and 1, same 24 and 24, smaller 16 and 7
+- the 32 library-free tasks form 23 groups that share a fold and a generating program; resampling groups instead of tasks: A1 0.58 [0.37, 0.83]; usage refund 0.18 [-0.05, 0.36]; by shape refund 0.76 [0.61, 0.89]; by use refund 0.87 [0.79, 0.96]

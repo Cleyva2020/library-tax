@@ -995,7 +995,9 @@ def main() -> None:
     from library_tax import task_weights  # it imports this module, so not at the top
 
     if task_weights.PATH.exists():
-        (RESULTS / "task_weights.json").write_text(json.dumps(task_weights.summary(data), indent=1))
+        s = task_weights.summary(data)
+        (RESULTS / "task_weights.json").write_text(json.dumps(s, indent=1))
+        (RESULTS / "report.md").write_text(report(summary) + task_weights.section(data, s))
 
 
 if __name__ == "__main__":
