@@ -222,3 +222,76 @@ criteria stated here, in `results/report.md`; the README repeats those behind it
    search in the original order: repeated with it, the 800 held-out positive-control searches
    match `results/searches.jsonl` exactly. `results/tiebreaks.jsonl` holds the positive control's
    held-out 2x2 in four further orders, with the libraries and weights fixed.
+
+## Addendum: weights that look at the task
+
+Registered on 2026-12-10, before any search with the two weightings below. Everything above
+this section, and every file in `results/` written before this date, stays as it is.
+
+**Question.** When the search's weights depend on one cheap look at the task, how much of a
+useful library's cost on library-free tasks is given back, and does the saving on
+library-using tasks survive?
+
+**Design.** Positive control only: the same 200 held-out tasks, five folds, libraries at the
+MDL stop, budget, add-one smoothing, and the registered split into 168 library-using and 32
+library-free tasks. ARC is not rerun: with 28 tasks fit by any configuration there is too
+little to fit weights per group. Two weightings join uniform and usage weights.
+
+- *By shape.* A fold's training tasks are grouped by whether their training examples' output
+  grid is larger than, the same size as, or smaller than the input, by area. A task whose
+  examples disagree goes with the majority, and a tie counts as same size. Unigram weights are
+  fit per group with add-one smoothing, and a held-out task is searched with its own group's
+  weights. A group with fewer than 5 training tasks would use the overall weights; the
+  smallest group in these folds has 16 tasks.
+- *By use.* Two groups: training tasks whose program at the MDL stop uses an abstraction, and
+  the rest. A held-out task gets the group of its registered label. No real system could know
+  that label in advance, so this is a reference for weights of this form, not a method. The
+  smallest group has 9 tasks.
+
+Each weighting has a base-grammar cell and a library cell, as in the 2x2, searched in the
+original tie-break order and four others: 4,000 searches, run once.
+
+**Measures.** Cost to library-free tasks (library cell minus base cell, in bits of search);
+refund = 1 − cost under the weighting / cost under uniform weights, each reported beside the
+same comparison in bits; saving on library-using tasks; mean bits of search over all 200
+tasks; 95% paired bootstrap intervals over tasks. Verdicts use the original tie-break order.
+The other four are reported as a range, all on the registered split, with the usage-weight
+range recomputed on that split from `results/tiebreaks.jsonl`. Per fold: the shares of
+library-using and library-free training tasks in each shape group, the mutual information
+between shape and library use, and the library's share of probability under each group's
+weights.
+
+**What the length arithmetic predicts.** From the training folds only, with each training
+task's weights fit without it: the change in a library-free program's length between the two
+grammars, times the weights lever's exchange rate (0.655, P2).
+
+| weighting | predicted cost to library-free tasks (bits of search) | predicted refund |
+|---|---|---|
+| uniform | 1.00 | |
+| usage | 0.56 | 44% |
+| by shape | 0.27 | 72% |
+| by use | 0.18 | 82% |
+
+On the existing results the same arithmetic gives 1.00 for uniform weights against a measured
+0.90, and 0.56 for usage weights against 0.74: it overstates the usage refund (44% against
+18%), so the predictions rest on differences between weightings. The measured by-shape cost
+is reported beside the arithmetic's 0.27, without a verdict. In the training folds, shape
+carries 0.09–0.40 bits of information about library use, 26–50% of its entropy.
+
+**Predictions.** Each verdict is Confirmed, Refuted or Inconclusive, and an Inconclusive
+verdict is reported as such.
+
+- **A1.** By-shape weights refund at least 20 points more than usage weights (arithmetic: 29
+  points; 20 to 68 in each fold). Confirmed if the difference is at least 20 points and its
+  interval lies above 0. Refuted if the interval's upper end is below 20. Inconclusive
+  otherwise.
+- **A2.** On library-using tasks, by-shape weights save at least as much as usage weights, to
+  within 0.25 bits (arithmetic: 0.15 bits more; 0.00 to 0.22 more in each fold). The
+  difference is the by-shape saving minus the usage saving, so a positive difference means
+  by shape saves more. Confirmed if its interval lies above −0.25 bits. Refuted if it lies
+  entirely below −0.25. Inconclusive otherwise.
+- **A3.** The by-use reference refunds at least half of the uniform-weight cost (arithmetic:
+  82%; at least 57% in each fold). It is a reference that no real system could use: if A1
+  fails, it shows whether the feature or the form of the weights falls short. Confirmed if the
+  refund is at least 50% and its interval lies above 0. Refuted if the interval's upper end is
+  below 50%. Inconclusive otherwise.
