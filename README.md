@@ -19,32 +19,38 @@ length costs about 0.6 bits of search here, so that program should take about 0.
 search: nearly twice the evaluations.
 
 **Finding.** In a synthetic control (200 held-out tasks built from a planted library), the learned
-library saves the 168 tasks that use it **4.4 bits** of search and costs the other 32 **0.84
-bits**, on average over five orderings of equal-cost programs (4.2–4.6 and 0.73–0.93 in single
-orderings), about what the example predicts. Those 32 are rotation tasks, and in 26 of them the
-learner missed the rotation, so they are tasks the library should have served, not tasks it has
-nothing to do with. Split by the generating program instead of by the program the search found,
-the cost is 0.87 bits [0.77, 0.98] on the 26 of those 32 tasks whose generating program uses no
-abstraction the learner recovered. A broader sample comes from a control with no planted reuse:
-0.85 [0.67, 1.02] on the 180 tasks whose generating program contains none of a forced library's
-six abstractions. Learning the weights gives back **11%** of the cost averaged over the
-orderings (95% interval −5% to 27% over tasks, −10% to 26% over folds; 18% [0, 33] in the
-registered ordering), which cannot be told from zero, and the interval's upper end (27% over
-tasks, 26% over folds) is well below one half. The learned weights shorten these tasks'
-programs, giving back 54% [42, 64] of the added length, but barely shorten the search for them:
-a context-free prior gives a useful abstraction the same high weight on every task. Weights fit
-separately for tasks whose output grid is larger than, the same size as, or smaller than the
-input give back **73%** [61, 86] and save library-using tasks as much as usage-based weights do;
-weights that knew exactly which tasks use the library give back 87% [80, 94]. A recogniser that
-sometimes sends a task to the wrong group pays for each mistake (registered before it ran,
-[third addendum](PREDICTIONS.md)): a library-using task searched with the library-free group's
-weights loses 1.87 bits [1.63, 2.10], more than the 1.30 [1.07, 1.53] that a library-free task
-gains from its own group's, and all 1,000 such searches still fit. Misrouting every task at the same rate,
-the recogniser beats context-free learned weights only while it errs on fewer than 15% [11, 19]
-of tasks (18% [13, 25] if only library-using tasks are misrouted). In the same control,
-minimum description length (MDL), the usual rule for choosing abstractions, stops adding them
-before held-out search cost stops falling. That is shown only in a control whose programs chain 1
-to 3 planted abstractions; on ARC the regret's interval includes zero.
+library saves the 168 tasks that use it **4.4 bits** of search and costs the other 32 **0.84 bits**,
+on average over five orderings of equal-cost programs (4.2–4.6 and 0.73–0.93 in single orderings),
+about what the example predicts. Those 32 are rotation tasks, and in 26 of them the learner missed
+the rotation, so they are tasks the library should have served, not tasks it has nothing to do with.
+Split by the generating program instead of by the program the search found, the cost is 0.87 bits
+[0.77, 0.98] on the 26 of those 32 tasks whose generating program uses no abstraction the learner
+recovered. A broader sample comes from a control with no planted reuse: 0.85 [0.67, 1.02] on the 180
+tasks whose generating program contains none of a forced library's six abstractions. Learning the
+weights gives back **11%** of the cost averaged over the orderings (95% interval −5% to 27% over
+tasks, −10% to 26% over folds; 18% [0, 33] in the registered ordering), which cannot be told from
+zero, and the interval's upper end (27% over tasks, 26% over folds) is well below one half. The
+learned weights shorten these tasks' programs, giving back 54% [42, 64] of the added length, but
+barely shorten the search for them: a context-free prior gives a useful abstraction the same high
+weight on every task. Weights fit separately for tasks whose output grid is larger than, the same
+size as, or smaller than the input give back **73%** [61, 86] and save library-using tasks as much
+as usage-based weights do; weights that knew exactly which tasks use the library give back 87% [80,
+94].
+
+A recogniser that sometimes sends a task to the wrong group pays for each mistake (registered before
+it ran, [third addendum](PREDICTIONS.md)): a library-using task searched with the library-free
+group's weights loses 1.87 bits [1.63, 2.10], more than the 1.30 [1.07, 1.53] that a library-free
+task gains from its own group's weights over context-free learned weights. That gain exceeds the
+library's whole cost to these tasks because the group's weights also favour the symbols its own
+tasks use, so the search with the library and its own group's weights runs about half a bit faster
+than the base search with learned weights. All 1,000 wrong-group searches still fit. Misrouting
+every task at the same rate, the recogniser beats context-free learned weights only while it errs on
+fewer than 15% [11, 19] of tasks (18% [13, 25] if only library-using tasks are misrouted); that
+holds for this control, where 168 of 200 tasks use the library, and the break-even rises as that
+share falls. In the same control, minimum description length (MDL), the usual rule for choosing
+abstractions, stops adding them before held-out search cost stops falling. That is shown only in a
+control whose programs chain 1 to 3 planted abstractions; on ARC the regret's interval includes
+zero.
 
 **How far to trust it.** The averages over orderings, the two broader estimates and the length
 comparison were computed after the results ([second addendum](PREDICTIONS.md)). The task-shape
