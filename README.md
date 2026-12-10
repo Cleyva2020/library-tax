@@ -150,9 +150,11 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
 
 ## Related work and what this adds
 
-- **The bound** (Levin, 1973; Orseau et al., 2018, Theorem 3): search in probability order finds
-  a program of probability p in about 1/p steps. This repo measures how tight it is on held-out
-  searches; Probe (Barke et al., 2020) rounds costs to the nearest integer, which can break it.
+- **The bound.** At most 1/p programs have probability p or more, so search in probability order
+  reaches a program of probability p within 1/p evaluations (the counting behind Levin search;
+  Levin, 1973). This repo measures how tight it is on held-out searches; Probe (Barke et al.,
+  2020) rounds costs to the nearest integer, which can break it. Orseau et al. (2018, Theorem 3)
+  prove the tree-search form: depth over probability.
 - **Library and weights.** EC2's ablation has weights only (62% of held-out list tasks) and
   library plus weights (79%) but no library-without-reweighting arm, the one that isolates this
   cost (Ellis et al., 2018). On ARC, DreamCoder reports solve counts only (Alford et al., 2021);
