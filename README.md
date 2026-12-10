@@ -21,14 +21,19 @@ bits of search here, so that program should take about 1 bit more search: twice 
 library saves the 168 tasks that use it **4.3 bits** of search and costs the other 32 **0.9
 bits**, on average, about what the example predicts. Learning the weights refunds only **18%** of
 that cost, because a context-free prior gives a useful abstraction the same high weight on every
-task; abstractions that the training solutions rarely use are mostly refunded. In the same
-control, minimum description length (MDL), the usual rule for choosing abstractions, stops adding
-them before held-out search cost stops falling.
+task; abstractions that the training solutions rarely use are mostly refunded. Weights fit
+separately for tasks whose output grid is larger than, the same size as, or smaller than the input
+refund **76%** of it, and save library-using tasks as much as usage-based weights do. That one look
+at the task carries 26–50% of the information about whether the task uses the library in this
+control, and real tasks may offer less; weights that knew exactly which tasks use it refund 87%.
+In the same control, minimum description length (MDL), the usual rule for choosing abstractions,
+stops adding them before held-out search cost stops falling.
 
-**How far to trust it.** Both refund comparisons were made after the results, and other orderings
-of equal-cost programs give 0–14% instead of 18%. Real ARC tasks, where the tests were
-registered, agree in direction on small samples (11 informative tasks for the cost, 4 for the
-saving) and leave the refund undetermined.
+**How far to trust it.** The 18% and the comparison with rarely used abstractions were made after
+the results, and other orderings of equal-cost programs give 0–14% instead of 18%. The task-shape
+test was registered before it ran ([addendum](PREDICTIONS.md)), and all five orderings give
+70–76%. Real ARC tasks, where the tests were registered, agree in direction on small samples (11
+informative tasks for the cost, 4 for the saving) and leave the refund undetermined.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
@@ -128,7 +133,7 @@ P5a missed because the base symbols already solve 78% of the control.
 - **Outcome-defined split.** "Uses the library" depends on the programs found (the definition was
   registered); exploratory analyses came after the results (PREDICTIONS.md, Deviations).
 - **Not done:** a by-name comparison with Alford et al. (2021), whose 36 task IDs could not be
-  found; task-conditional weights, cut for time.
+  found.
 
 ## Related work and what this adds
 
@@ -150,17 +155,16 @@ P5a missed because the base symbols already solve 78% of the control.
 ```bash
 make test        # lint and tests, about 40 s
 make reproduce   # every figure, number and verdict from results/, without searching
-make run         # the experiments (about 35 min on 8 cores; needs `make data`)
+make run         # the experiments (about 40 min; needs `make data`)
 make data        # clone ARC-AGI-1 at the pinned commit
 ```
 
-`results/`: every search (`searches.jsonl`, `transfer.jsonl`, `tiebreaks.jsonl`), each fold's
-library sequence (`runs.json`) and the control tasks' generating programs (`control_tasks.jsonl`).
+`results/`: every search (`searches.jsonl`, `transfer.jsonl`, `tiebreaks.jsonl`,
+`task_weights.jsonl`), each fold's library sequence (`runs.json`), the control tasks' generating
+programs (`control_tasks.jsonl`), and the addendum's numbers and verdicts (`task_weights.json`).
 
 ## What next
 
-- **Task-conditional weights**, e.g. on whether the output is larger than the input: the smallest
-  test of whether knowing where an abstraction applies refunds a useful library's cost.
 - **Longer programs**, where the cost seems to grow faster than the length arithmetic predicts,
   and **more libraries** (wake-sleep under several seeds), so intervals cover both.
 - **A stopping rule built for search**, such as MDL without the definition term.
