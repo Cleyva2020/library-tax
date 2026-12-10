@@ -992,6 +992,10 @@ def main() -> None:
     figures(data, summary)
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1))
     (RESULTS / "report.md").write_text(report(summary))
+    from library_tax import task_weights  # it imports this module, so not at the top
+
+    if task_weights.PATH.exists():
+        (RESULTS / "task_weights.json").write_text(json.dumps(task_weights.summary(data), indent=1))
 
 
 if __name__ == "__main__":
