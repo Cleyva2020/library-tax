@@ -221,6 +221,13 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   the generating program instead, the positive control's cost hardly moves (0.87 bits on 26 of
   the same 32 tasks, against 0.84 on all 32, both averaged over orderings), but the negative
   control's falls from 1.29 to 0.85 bits.
+- **Two conventions in the intervals.** A second implementation that shares no code with the
+  package (`make recount`) reproduces every registered number and the main table from the raw
+  results, and found two choices the registration leaves open. In 5 of 10,000 resamples of P3b's
+  refund on ARC the uniform-weight cost averages zero, so the refund is undefined; those draws are
+  left out, and counted as minus infinity they would move the lower end from −4.47 to −4.49. The
+  t-interval for the 4 library-using ARC tasks uses the table quantile 3.182; the exact quantile
+  changes its ends in the fourth decimal. No verdict changes.
 - **Not done:** a by-name comparison with Alford et al. (2021), whose 36 task IDs could not be
   found.
 
