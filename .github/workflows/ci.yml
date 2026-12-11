@@ -1,16 +1,26 @@
 name: ci
 on: [push, pull_request]
 jobs:
-  test:
+  pinned:
+    name: pinned versions, Python 3.12 (the README's commands)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.12", "3.x"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
+      - run: python3 -m venv .venv && .venv/bin/pip install -c constraints.txt -e ".[dev]"
+      - run: make test
+      - run: make reproduce
+      - run: git diff --exit-code results/
+  newest:
+    name: newest versions, Python 3.x
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - run: pip install -e ".[dev]"
       - run: make test PY=python
       - run: make reproduce PY=python
