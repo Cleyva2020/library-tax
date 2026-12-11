@@ -1,0 +1,321 @@
+{
+ "n": 200,
+ "n_uses": 168,
+ "routers": {
+  "router": {
+   "misrouted": {
+    "tasks": {
+     "est": 0.11,
+     "lo": 0.07,
+     "hi": 0.155,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.11,
+     "lo": 0.05,
+     "hi": 0.17,
+     "n": 5
+    }
+   },
+   "uses_sent_free": 11,
+   "free_sent_uses": 11,
+   "cost": {
+    "tasks": {
+     "est": 5.808586208480669,
+     "lo": 5.368214174560761,
+     "hi": 6.249991948620601,
+     "n": 200
+    },
+    "folds": {
+     "est": 5.808586208480669,
+     "lo": 5.608155212976008,
+     "hi": 6.022536210281919,
+     "n": 5
+    }
+   },
+   "saving": {
+    "tasks": {
+     "est": 0.11559904324081936,
+     "lo": 0.025140541796594612,
+     "hi": 0.20515132178642703,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.11559904324081936,
+     "lo": 0.006355795077488784,
+     "hi": 0.23114274406795782,
+     "n": 5
+    }
+   },
+   "share_of_perfect": {
+    "tasks": {
+     "est": 0.40192073994062766,
+     "lo": 0.09830237433089081,
+     "hi": 0.656668459336063,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.40192073994062766,
+     "lo": 0.029872240065457932,
+     "hi": 0.6846283453206263,
+     "n": 5
+    }
+   }
+  },
+  "always": {
+   "misrouted": {
+    "tasks": {
+     "est": 0.16,
+     "lo": 0.11,
+     "hi": 0.21,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.16,
+     "lo": 0.09,
+     "hi": 0.215,
+     "n": 5
+    }
+   },
+   "uses_sent_free": 0,
+   "free_sent_uses": 32,
+   "cost": {
+    "tasks": {
+     "est": 5.949822659460697,
+     "lo": 5.53274014597024,
+     "hi": 6.377232334950259,
+     "n": 200
+    },
+    "folds": {
+     "est": 5.949822659460697,
+     "lo": 5.7591082677946925,
+     "hi": 6.135577915406114,
+     "n": 5
+    }
+   },
+   "saving": {
+    "tasks": {
+     "est": -0.025637407739208494,
+     "lo": -0.08207666166633602,
+     "hi": 0.03149952813363827,
+     "n": 200
+    },
+    "folds": {
+     "est": -0.025637407739208494,
+     "lo": -0.07657878613162453,
+     "hi": 0.02671092250362138,
+     "n": 5
+    }
+   },
+   "share_of_perfect": {
+    "tasks": {
+     "est": -0.08913746688401346,
+     "lo": -0.29062744826019776,
+     "hi": 0.11892388958187528,
+     "n": 200
+    },
+    "folds": {
+     "est": -0.08913746688401346,
+     "lo": -0.3281919066746106,
+     "hi": 0.08556808253245986,
+     "n": 5
+    }
+   }
+  },
+  "by_shape": {
+   "misrouted": {
+    "tasks": {
+     "est": 0.145,
+     "lo": 0.1,
+     "hi": 0.195,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.145,
+     "lo": 0.08,
+     "hi": 0.21,
+     "n": 5
+    }
+   },
+   "uses_sent_free": 13,
+   "free_sent_uses": 16,
+   "cost": {
+    "tasks": {
+     "est": 5.845593675535352,
+     "lo": 5.407862019418656,
+     "hi": 6.279577776214445,
+     "n": 200
+    },
+    "folds": {
+     "est": 5.845593675535352,
+     "lo": 5.697820672689984,
+     "hi": 5.997473681782465,
+     "n": 5
+    }
+   },
+   "saving": {
+    "tasks": {
+     "est": 0.078591576186136,
+     "lo": -0.00716036510591324,
+     "hi": 0.16167347713802133,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.078591576186136,
+     "lo": -0.04432292536517783,
+     "hi": 0.2167802440732875,
+     "n": 5
+    }
+   },
+   "share_of_perfect": {
+    "tasks": {
+     "est": 0.2732512620197727,
+     "lo": -0.027583997354148994,
+     "hi": 0.5362907829773423,
+     "n": 200
+    },
+    "folds": {
+     "est": 0.2732512620197727,
+     "lo": -0.2105399057287321,
+     "hi": 0.6283330160386463,
+     "n": 5
+    }
+   }
+  }
+ },
+ "perfect_saving": {
+  "tasks": {
+   "est": 0.2876165167736705,
+   "lo": 0.20920406180839668,
+   "hi": 0.37063460377541874,
+   "n": 200
+  },
+  "folds": {
+   "est": 0.2876165167736705,
+   "lo": 0.1291301493753427,
+   "hi": 0.40434014658160955,
+   "n": 5
+  }
+ },
+ "verdicts": {
+  "T1": "inconclusive",
+  "T2": "confirmed"
+ },
+ "models": [
+  {
+   "fold": 0,
+   "intercept": 4.857075859481909,
+   "coef": {
+    "output/input height": 0.8960202425010846,
+    "output/input width": 1.019854337780913,
+    "output/input area": 0.6320411754432813,
+    "colours in input": 0.2432001038637881,
+    "colours in output": 0.0482424529869057,
+    "output left-right symmetric": 0.17381266738289786,
+    "output up-down symmetric": -0.012020996213942266,
+    "input left-right symmetric": 0.9215408699487847,
+    "input up-down symmetric": -0.338258245483755,
+    "share of equal cells (same shape, else 0)": -0.9064824328454997
+   },
+   "rule": {
+    "larger": "uses",
+    "same": "uses",
+    "smaller": "uses"
+   },
+   "n_train": 160,
+   "n_train_uses": 151
+  },
+  {
+   "fold": 1,
+   "intercept": 2.7559223528519743,
+   "coef": {
+    "output/input height": 1.203410402631975,
+    "output/input width": 1.240954426151839,
+    "output/input area": 0.971632559103043,
+    "colours in input": 0.2171692273635722,
+    "colours in output": 0.46285277969177935,
+    "output left-right symmetric": 1.1574729921900953,
+    "output up-down symmetric": 0.3909297250320239,
+    "input left-right symmetric": 0.3382767128561882,
+    "input up-down symmetric": -0.19880531447007085,
+    "share of equal cells (same shape, else 0)": -0.6914287613938004
+   },
+   "rule": {
+    "larger": "uses",
+    "same": "free",
+    "smaller": "free"
+   },
+   "n_train": 160,
+   "n_train_uses": 121
+  },
+  {
+   "fold": 2,
+   "intercept": 2.7204848715690684,
+   "coef": {
+    "output/input height": 0.909944362189378,
+    "output/input width": 1.1486709322452273,
+    "output/input area": 0.9900157919501781,
+    "colours in input": 0.3319184511056376,
+    "colours in output": 0.09161892230124868,
+    "output left-right symmetric": 0.9707658880783545,
+    "output up-down symmetric": 0.7007637817643809,
+    "input left-right symmetric": 0.024942447502348194,
+    "input up-down symmetric": -0.3906058037450851,
+    "share of equal cells (same shape, else 0)": -0.6625304293534687
+   },
+   "rule": {
+    "larger": "uses",
+    "same": "free",
+    "smaller": "free"
+   },
+   "n_train": 160,
+   "n_train_uses": 123
+  },
+  {
+   "fold": 3,
+   "intercept": 3.35789258299176,
+   "coef": {
+    "output/input height": 0.7179107314319934,
+    "output/input width": 0.9588208874477936,
+    "output/input area": -0.16583328791294663,
+    "colours in input": 0.11773636790554358,
+    "colours in output": -0.2795475999737857,
+    "output left-right symmetric": 0.5235539268632554,
+    "output up-down symmetric": 0.7057734653178467,
+    "input left-right symmetric": 0.46149772685987217,
+    "input up-down symmetric": 0.5674104683180896,
+    "share of equal cells (same shape, else 0)": -0.5332807149149169
+   },
+   "rule": {
+    "larger": "uses",
+    "same": "uses",
+    "smaller": "uses"
+   },
+   "n_train": 160,
+   "n_train_uses": 142
+  },
+  {
+   "fold": 4,
+   "intercept": 3.6236533468702032,
+   "coef": {
+    "output/input height": 1.4305184888795015,
+    "output/input width": 1.1127661627830137,
+    "output/input area": 0.5360360095358246,
+    "colours in input": 0.33411134235063916,
+    "colours in output": 0.1037804625482284,
+    "output left-right symmetric": 0.9582789135218616,
+    "output up-down symmetric": 0.8334537398414513,
+    "input left-right symmetric": 0.35647633202802465,
+    "input up-down symmetric": -0.7854518178594532,
+    "share of equal cells (same shape, else 0)": -0.6055610775723146
+   },
+   "rule": {
+    "larger": "uses",
+    "same": "uses",
+    "smaller": "uses"
+   },
+   "n_train": 160,
+   "n_train_uses": 134
+  }
+ ]
+}

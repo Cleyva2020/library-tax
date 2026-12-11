@@ -287,3 +287,25 @@ Positive control, registered in PREDICTIONS.md before the searches ran. Library 
 |---|---|---|---|
 | R1 | L - G above 0 | 0.56 [0.24, 0.90], folds [0.15, 1.00] | confirmed |
 | R2 | q* below 0.20 | 0.15 [0.11, 0.19], folds [0.08, 0.19] | confirmed |
+
+## A learned router for the by-use weights (fourth addendum)
+
+Positive control, registered in PREDICTIONS.md before the router was fit. A held-out task costs the by-use arm's five-order average if routed to its own group and the swapped arm's if not; no new search. 95% intervals over tasks, then folds. 200 tasks, 168 library-using. Perfect routing saves 0.29 [0.21, 0.37], folds [0.13, 0.40] bits per task over usage weights.
+
+| router | misrouted | library-using sent free | library-free sent to library group | mean cost | saving over usage weights | share of the perfect saving |
+|---|---|---|---|---|---|---|
+| logistic | 0.11 [0.07, 0.15], folds [0.05, 0.17] | 11 | 11 | 5.81 [5.37, 6.25], folds [5.61, 6.02] | 0.12 [0.03, 0.21], folds [0.01, 0.23] | 0.40 [0.10, 0.66], folds [0.03, 0.68] |
+| always library-using | 0.16 [0.11, 0.21], folds [0.09, 0.21] | 0 | 32 | 5.95 [5.53, 6.38], folds [5.76, 6.14] | -0.03 [-0.08, 0.03], folds [-0.08, 0.03] | -0.09 [-0.29, 0.12], folds [-0.33, 0.09] |
+| by shape | 0.14 [0.10, 0.20], folds [0.08, 0.21] | 13 | 16 | 5.85 [5.41, 6.28], folds [5.70, 6.00] | 0.08 [-0.01, 0.16], folds [-0.04, 0.22] | 0.27 [-0.03, 0.54], folds [-0.21, 0.63] |
+
+| | prediction | observed | verdict |
+|---|---|---|---|
+| T1 | router misroutes under 0.15 | 0.11 [0.07, 0.15], folds [0.05, 0.17] | inconclusive |
+| T2 | routed search cheaper than usage weights | 0.12 [0.03, 0.21], folds [0.01, 0.23] | confirmed |
+
+Coefficients per fold (standardised features; positive favours library-using):
+- fold 0 (151 of 160 training tasks library-using; shape rule {'larger': 'uses', 'same': 'uses', 'smaller': 'uses'}): intercept +4.86; output/input height +0.90, output/input width +1.02, output/input area +0.63, colours in input +0.24, colours in output +0.05, output left-right symmetric +0.17, output up-down symmetric -0.01, input left-right symmetric +0.92, input up-down symmetric -0.34, share of equal cells (same shape, else 0) -0.91
+- fold 1 (121 of 160 training tasks library-using; shape rule {'larger': 'uses', 'same': 'free', 'smaller': 'free'}): intercept +2.76; output/input height +1.20, output/input width +1.24, output/input area +0.97, colours in input +0.22, colours in output +0.46, output left-right symmetric +1.16, output up-down symmetric +0.39, input left-right symmetric +0.34, input up-down symmetric -0.20, share of equal cells (same shape, else 0) -0.69
+- fold 2 (123 of 160 training tasks library-using; shape rule {'larger': 'uses', 'same': 'free', 'smaller': 'free'}): intercept +2.72; output/input height +0.91, output/input width +1.15, output/input area +0.99, colours in input +0.33, colours in output +0.09, output left-right symmetric +0.97, output up-down symmetric +0.70, input left-right symmetric +0.02, input up-down symmetric -0.39, share of equal cells (same shape, else 0) -0.66
+- fold 3 (142 of 160 training tasks library-using; shape rule {'larger': 'uses', 'same': 'uses', 'smaller': 'uses'}): intercept +3.36; output/input height +0.72, output/input width +0.96, output/input area -0.17, colours in input +0.12, colours in output -0.28, output left-right symmetric +0.52, output up-down symmetric +0.71, input left-right symmetric +0.46, input up-down symmetric +0.57, share of equal cells (same shape, else 0) -0.53
+- fold 4 (134 of 160 training tasks library-using; shape rule {'larger': 'uses', 'same': 'uses', 'smaller': 'uses'}): intercept +3.62; output/input height +1.43, output/input width +1.11, output/input area +0.54, colours in input +0.33, colours in output +0.10, output left-right symmetric +0.96, output up-down symmetric +0.83, input left-right symmetric +0.36, input up-down symmetric -0.79, share of equal cells (same shape, else 0) -0.61
