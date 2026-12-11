@@ -47,10 +47,20 @@ than the base search with learned weights. All 1,000 wrong-group searches still 
 every task at the same rate, the recogniser beats context-free learned weights only while it errs on
 fewer than 15% [11, 19] of tasks (18% [13, 25] if only library-using tasks are misrouted); that
 holds for this control, where 168 of 200 tasks use the library, and the break-even rises as that
-share falls. In the same control, minimum description length (MDL), the usual rule for choosing
-abstractions, stops adding them before held-out search cost stops falling. That is shown only in a
-control whose programs chain 1 to 3 planted abstractions; on ARC the regret's interval includes
-zero.
+share falls. A router that looks only at a task's examples, a logistic classifier on generic grid
+features fit per fold on the training tasks, picks which group's weights each held-out task is
+searched with; no new search is needed, because both groups' costs are already measured (registered
+before it was fit, [fourth addendum](PREDICTIONS.md)). It misroutes 22 of 200 tasks, 0.110 [0.070,
+0.155]: the upper end is above the 15% bar, and so are the Wilson and exact intervals, so whether it
+clears the bar is undecided. It still searches 0.116 bits [0.025, 0.205] per task faster than
+context-free learned weights, about 40% [10, 66] of a perfect router's 0.29. Sending every task to
+the library group misroutes 16% and saves nothing (−0.03 [−0.08, 0.03]). Routing by output shape
+misroutes 14.5% and saves 0.08 [−0.01, 0.16]. The router's mistakes are rotations sent to the
+library group and, mostly, mirrors or tiles of a half or a crop sent to the library-free group:
+tasks whose output has about the input's area, where output shape gives little signal. In the same
+control, minimum description length (MDL), the usual rule for choosing abstractions, stops adding
+them before held-out search cost stops falling. That is shown only in a control whose programs chain
+1 to 3 planted abstractions; on ARC the regret's interval includes zero.
 
 **How far to trust it.** The averages over orderings, the two broader estimates and the length
 comparison were computed after the results ([second addendum](PREDICTIONS.md)). The task-shape
@@ -120,7 +130,8 @@ refuted (full table in [results/report.md](results/report.md)). Two of the nine 
 failed: P1a holds by the construction of the search order, and P6a follows from P0b, because with
 no abstractions the library cells are the base searches. An addendum registered three more
 (A1–A3) after those results and before the task-shape searches, and all three held; a third
-registered two more (R1, R2) before the searches with misrouted weights, and both held. Those
+registered two more (R1, R2) before the searches with misrouted weights, and both held; a fourth
+registered two more (T1, T2) before the router was fit: T2 held and T1 was inconclusive. Those
 behind the finding:
 
 | | Prediction | Observed | Verdict |
@@ -137,6 +148,8 @@ behind the finding:
 | A3 | Weights fit by library use, a reference no real system could use, refund at least half of the cost | 87% [81, 94] | confirmed |
 | R1 | By-use weights of the wrong group cost a library-using task more than the right group's save a library-free task | 0.56 [0.24, 0.90] bits more | confirmed |
 | R2 | A recogniser must misroute fewer than one task in five to beat context-free weights | break-even 0.15 [0.11, 0.19] | confirmed |
+| T1 | A router on the task's examples misroutes fewer than 15% of tasks | 0.110 [0.070, 0.155] | inconclusive |
+| T2 | Routed search is cheaper than context-free learned weights | 0.116 [0.025, 0.205] bits | confirmed |
 
 P5a missed because the base symbols already solve 78% of the control. The intervals for A1–A3
 resample tasks, but the 32 library-free tasks form 23 groups that share a fold and a generating
@@ -181,6 +194,9 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
 
 - **Small n on real tasks.** 28 of 400 ARC training tasks are fit at all and 4 use the library;
   two folds built no library and the ARC sweep ends at 3. The controls carry the statistics.
+- **The router is tested on generated tasks** (stated before it was fit). A router that clears the
+  bar here shows that the bar is reachable when a task's examples carry the signal, not that it
+  is on real tasks, where 4 held-out ARC tasks use the library.
 - **Five libraries, one search order.** Intervals resample tasks within five learned libraries;
   resampling the folds widens the registered order's refund interval to [−16, 36]%. On the
   registered 32 tasks the five tie-break orders give costs of 0.73–0.93 bits (uniform weights),
@@ -235,9 +251,10 @@ make data        # clone ARC-AGI-1 at the pinned commit
 ```
 
 `results/`: every search (`searches.jsonl`, `transfer.jsonl`, `tiebreaks.jsonl`,
-`task_weights.jsonl`, `after_results.jsonl`), each fold's library sequence (`runs.json`), the
-control tasks' generating programs (`control_tasks.jsonl`), the addendum's numbers and verdicts
-(`task_weights.json`), and the analyses added after the results (`after_results.json`).
+`task_weights.jsonl`, `after_results.jsonl`, `swapped.jsonl`), the router's fits and predictions
+(`router.jsonl`), each fold's library sequence (`runs.json`), the control tasks' generating
+programs (`control_tasks.jsonl`), and the numbers and verdicts of each addendum
+(`task_weights.json`, `after_results.json`, `swapped.json`, `router.json`).
 
 ## What next
 
