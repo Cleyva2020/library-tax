@@ -4,17 +4,20 @@ PY ?= .venv/bin/python
 export PYTHONPATH := src
 ARC_COMMIT := 399030444e0ab0cc8b4e199870fb20b863846f34
 
-.PHONY: test lint reproduce run data
+.PHONY: test lint reproduce recount run data
 
 test: lint
 	$(PY) -m pytest
 
 lint:
-	$(PY) -m ruff check src tests
-	$(PY) -m ruff format --check src tests
+	$(PY) -m ruff check src tests scripts
+	$(PY) -m ruff format --check src tests scripts
 
 reproduce:
 	$(PY) -m library_tax.analysis
+
+recount:
+	$(PY) scripts/recount.py
 
 run: data/arc-agi-1/data
 	test "$$(git -C data/arc-agi-1 rev-parse HEAD)" = "$(ARC_COMMIT)"
