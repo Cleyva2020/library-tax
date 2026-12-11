@@ -241,6 +241,13 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   (Gage, 1994; Sennrich et al., 2016). MDL's stop has not, as far as could be found, been tested
   against held-out search cost.
 
+## Data and licenses
+
+The code is under the MIT License (see `LICENSE`). The ARC-AGI-1 tasks are not included.
+`make data` downloads them from https://github.com/fchollet/ARC-AGI at commit `3990304`; they
+are under the Apache License 2.0. `results/` holds ARC task IDs and the programs found, not
+task grids.
+
 ## Reproduce
 
 ```bash
