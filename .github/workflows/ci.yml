@@ -12,6 +12,7 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -c constraints.txt -e ".[dev]"
       - run: make test
       - run: make reproduce
+      - run: make recount
       - run: git diff --exit-code results/
   newest:
     name: newest versions, Python 3.x
