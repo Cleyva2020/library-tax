@@ -250,12 +250,17 @@ task grids.
 
 ## Reproduce
 
+Needs Python 3.12 or later, `make` and `git`. From a fresh clone:
+
 ```bash
+python3 -m venv .venv && .venv/bin/pip install -c constraints.txt -e ".[dev]"
 make test        # lint and tests, about 40 s
 make reproduce   # every figure, number and verdict from results/, without searching
 make run         # the experiments (about 40 min; needs `make data`)
 make data        # clone ARC-AGI-1 at the pinned commit
 ```
+
+To use another interpreter, pass it to make: `make test PY=python`. `make run` uses 8 processes.
 
 `results/`: every search (`searches.jsonl`, `transfer.jsonl`, `tiebreaks.jsonl`,
 `task_weights.jsonl`, `after_results.jsonl`, `swapped.jsonl`), the router's fits and predictions
