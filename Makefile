@@ -17,6 +17,7 @@ reproduce:
 	$(PY) -m library_tax.analysis
 
 run: data/arc-agi-1/data
+	test "$$(git -C data/arc-agi-1 rev-parse HEAD)" = "$(ARC_COMMIT)"
 	$(PY) -m library_tax.experiment main
 	$(PY) -m library_tax.experiment transfer
 	$(PY) -m library_tax.experiment tiebreaks
