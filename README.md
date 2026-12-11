@@ -263,6 +263,7 @@ Needs Python 3.12 or later, `make` and `git`. From a fresh clone:
 python3 -m venv .venv && .venv/bin/pip install -c constraints.txt -e ".[dev]"
 make test        # lint and tests, about 40 s
 make reproduce   # every figure, number and verdict from results/, without searching
+make recount     # the same numbers from a second implementation, compared with results/
 make run         # the experiments (about 40 min; needs `make data`)
 make data        # clone ARC-AGI-1 at the pinned commit
 ```
