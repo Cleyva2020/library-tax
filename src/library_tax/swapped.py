@@ -123,8 +123,10 @@ def verdicts(t: dict) -> dict:
     )
 
 
-def summary(data: Data) -> dict:
-    """Library-cell costs per task averaged over the five orders, the measures and verdicts."""
+def library_costs(data: Data) -> tuple[list[str], dict, list[dict]]:
+    """Positive-control tasks, each one's library-cell cost under the right group's by-use
+    weights, usage weights and the wrong group's, averaged over the five orders, and the
+    swapped records."""
     lib: dict = defaultdict(dict)  # (weighting, task) -> order -> record
     for r in jsonl(RESULTS / "tiebreaks.jsonl"):
         if r["k"] > 0 and r["weighting"] == "learned":
@@ -136,10 +138,17 @@ def summary(data: Data) -> dict:
     for r in swapped:
         lib["swapped", r["task"]][r["tiebreak"]] = r
     tasks = data.tasks("positive")
-    arrays = tuple(
-        np.array([np.mean([cost(lib[w, t][o]) for o in range(ORDERS)]) for t in tasks])
+    costs = {
+        w: np.array([np.mean([cost(lib[w, t][o]) for o in range(ORDERS)]) for t in tasks])
         for w in ("right", "usage", "swapped")
-    )
+    }
+    return tasks, costs, swapped
+
+
+def summary(data: Data) -> dict:
+    """Library-cell costs per task averaged over the five orders, the measures and verdicts."""
+    tasks, costs, swapped = library_costs(data)
+    arrays = tuple(costs[w] for w in ("right", "usage", "swapped"))
     uses = np.array([data.uses_library("positive", t) for t in tasks])
     folds = np.array([data.cell("positive", t, "base/uniform")["fold"] for t in tasks])
     b = boot_measures((*arrays, uses), folds)

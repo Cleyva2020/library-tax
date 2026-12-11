@@ -388,3 +388,59 @@ library-free and 168 library-using tasks.
 Every other quantity above is reported without a rule. The negative control and ARC are not run
 for this arm. This arm and these numbers are the whole of this addendum: nothing is added after
 them, whatever the result.
+
+## Fourth addendum: a learned router for the by-use weights
+
+Registered on 2026-12-10, before any router is fit to the control's tasks. Everything above this
+section, and every file in `results/` written before it, stays as it is.
+
+**Question.** The third addendum found that a recogniser must misroute fewer than 15% [11, 19] of
+tasks to beat context-free learned weights in this control. Can a router that looks only at a
+task's examples reach that bar, and how much of the possible saving does it get?
+
+**Design.** Positive control only. In each fold, a router is fit to the fold's training tasks with
+their groups exactly as the by-use arm defines them (whether the program at the MDL stop uses an
+abstraction) and predicts the group of each held-out task from that task's own training examples;
+the test pairs are not used. A held-out task's cost is the by-use arm's (right group) when the
+prediction is right and the swapped arm's (wrong group) when it is wrong, each averaged over the
+five tie-break orders. No search is run (`src/library_tax/router.py`, `results/router.jsonl`).
+
+- *Features*, each averaged over the task's training examples: output height over input height;
+  output width over input width; output area over input area; number of colours in the input and
+  in the output (background 0 counted); whether the output is left-right symmetric and whether it
+  is up-down symmetric, and the same two for the input; for an example whose output has the
+  input's shape, the share of equal cells, else 0. All generic; none tests a specific program.
+- *Classifier*: logistic regression, features standardised on the fold's training tasks (a
+  feature with no spread there is left at zero), summed log-loss plus 1.0/2 times the squared
+  coefficients (intercept not penalised), fit by Newton's method with numpy. Library-using if the
+  probability is at least 0.5. Deterministic; no tuning; no second model after the results.
+- *Baselines*, for comparison only: every task library-using; and by shape, each shape group
+  (larger, same, smaller, as in the first addendum) sent to the group most of its training tasks
+  are in (a tie, or an empty shape group, to the training majority).
+
+**Measures.** On the 200 held-out tasks: the misrouting rate; library-using tasks sent to the
+library-free group and the reverse; mean cost; saving = mean cost with usage weights minus mean
+cost with the router's weights; share of the perfect router's saving = that saving divided by
+usage minus right-group mean cost. The same for both baselines. Every task-level 95% interval is
+the repo's bootstrap over tasks (10,000 resamples, seed 0), with an interval over the five folds
+beside it. The fitted coefficients per fold.
+
+**Predictions.** Each verdict is Confirmed, Refuted or Inconclusive, on the intervals over tasks.
+
+- **T1.** The router clears the third addendum's bar: it misroutes fewer than 15% of the 200
+  held-out tasks. Expected about 7%. Confirmed if the 95% interval of the misrouting rate lies
+  below 0.15; Refuted if it lies above 0.15; Inconclusive otherwise.
+- **T2.** Routed search is cheaper than context-free learned weights: mean cost with usage weights
+  minus mean cost with the router's weights, over all 200 tasks. Expected about 0.15 bits of the
+  0.28 that a perfect router saves (5.92 − 5.64, third addendum). Confirmed if the 95% interval
+  lies above 0; Refuted if it lies below 0; Inconclusive otherwise.
+
+Known before any fit, from the registered split alone: calling every task library-using misroutes
+the 32 library-free tasks, 16% of 200, so T1's bar sits just below the simplest baseline.
+
+**Limit, stated before the run.** The control's tasks come from a generator, so a router that
+clears the bar here shows that the bar is reachable when a task's examples carry the signal. It
+is not evidence about real tasks, where 4 held-out ARC tasks use the library.
+
+This router and these numbers are the whole of this addendum: nothing is added after them,
+whatever the result.

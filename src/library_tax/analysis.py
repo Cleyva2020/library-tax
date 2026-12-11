@@ -1002,7 +1002,7 @@ def main() -> None:
     figures(data, summary)
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1))
     (RESULTS / "report.md").write_text(report(summary))
-    from library_tax import after_results, swapped, task_weights  # they import this module
+    from library_tax import after_results, router, swapped, task_weights  # import this module
 
     text = report(summary)
     if task_weights.PATH.exists():
@@ -1017,6 +1017,10 @@ def main() -> None:
         s = swapped.summary(data)
         (RESULTS / "swapped.json").write_text(json.dumps(s, indent=1))
         text += swapped.section(s)
+        if router.PATH.exists():
+            s = router.summary(data)
+            (RESULTS / "router.json").write_text(json.dumps(s, indent=1))
+            text += router.section(s)
     (RESULTS / "report.md").write_text(text)
 
 
