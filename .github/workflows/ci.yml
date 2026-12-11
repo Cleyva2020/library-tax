@@ -13,7 +13,10 @@ jobs:
       - run: make test
       - run: make reproduce
       - run: make recount
-      - run: git diff --exit-code results/
+      # The report and the per-task file come out byte for byte on Linux. The JSON summaries
+      # differ from macOS in the last one or two digits of a float; `make recount` above checks
+      # them to nine decimals.
+      - run: git diff --exit-code results/report.md results/task_weights.json
   newest:
     name: newest versions, Python 3.x
     runs-on: ubuntu-latest
