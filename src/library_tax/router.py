@@ -11,6 +11,7 @@ is right and the swapped arm's (wrong group) when it is wrong, five-order averag
 from __future__ import annotations
 
 import json
+import math
 
 import numpy as np
 
@@ -136,6 +137,35 @@ def routed_cost(right: np.ndarray, swapped: np.ndarray, correct: np.ndarray) -> 
     return np.where(correct, right, swapped)
 
 
+Z975 = 1.959963984540054
+
+
+def wilson(k: int, n: int) -> tuple[float, float]:
+    """Wilson score 95% interval for k successes in n."""
+    p, d = k / n, 1 + Z975**2 / n
+    centre = (p + Z975**2 / (2 * n)) / d
+    half = Z975 * math.sqrt(p * (1 - p) / n + Z975**2 / (4 * n * n)) / d
+    return centre - half, centre + half
+
+
+def exact(k: int, n: int) -> tuple[float, float]:
+    """Clopper-Pearson (exact binomial) 95% interval for k successes in n, by bisection."""
+
+    def cdf(x: int, q: float) -> float:
+        return sum(math.comb(n, i) * q**i * (1 - q) ** (n - i) for i in range(x + 1))
+
+    def bisect(above) -> float:
+        lo, hi = 0.0, 1.0
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if above(mid) else (mid, hi)
+        return (lo + hi) / 2
+
+    lower = 0.0 if k == 0 else bisect(lambda q: 1 - cdf(k - 1, q) >= 0.025)
+    upper = 1.0 if k == n else bisect(lambda q: cdf(k, q) <= 0.025)
+    return lower, upper
+
+
 def rule(lo: float, hi: float, bound: float, below: bool) -> str:
     """Confirmed if the interval lies on the predicted side of the bound, refuted if it lies
     on the other side, inconclusive otherwise."""
@@ -177,6 +207,11 @@ def summary(data: Data) -> dict:
             share_of_perfect=_both(share, folds, usage, c, right),
         )
     t = out["routers"]["router"]
+    k = round(t["misrouted"]["tasks"]["est"] * len(tasks))
+    t["misrouted_count"] = dict(
+        k=k, n=len(tasks), upper_tasks=round(t["misrouted"]["tasks"]["hi"] * len(tasks))
+    )
+    t["misrouted_count"] |= dict(wilson=wilson(k, len(tasks)), exact=exact(k, len(tasks)))
     out["verdicts"] = dict(
         T1=rule(t["misrouted"]["tasks"]["lo"], t["misrouted"]["tasks"]["hi"], 0.15, below=True),
         T2=rule(t["saving"]["tasks"]["lo"], t["saving"]["tasks"]["hi"], 0.0, below=False),
@@ -193,16 +228,31 @@ def summary(data: Data) -> dict:
     return out
 
 
+def render(b: dict, digits: int = 2) -> str:
+    """Estimate with its intervals over tasks and over folds."""
+    a, f = b["tasks"], b["folds"]
+    return (
+        f"{a['est']:.{digits}f} [{a['lo']:.{digits}f}, {a['hi']:.{digits}f}], "
+        f"folds [{f['lo']:.{digits}f}, {f['hi']:.{digits}f}]"
+    )
+
+
+def t1_note(tasks: dict, count: dict) -> str:
+    """Why T1's interval does or does not lie below the bar, with binomial intervals beside."""
+    w, e, side = count["wilson"], count["exact"], "lies" if tasks["hi"] < 0.15 else "does not lie"
+    return (
+        f"T1: the upper end over tasks is {tasks['hi']:.3f}, {count['upper_tasks']} of "
+        f"{count['n']} tasks, so the interval {side} below 0.15. For {count['k']} of "
+        f"{count['n']} misrouted, the Wilson interval is [{w[0]:.3f}, {w[1]:.3f}] and the exact "
+        f"binomial interval [{e[0]:.3f}, {e[1]:.3f}]."
+    )
+
+
 def section(s: dict) -> str:
     """The fourth addendum's results for results/report.md."""
 
-    def show(b: dict, pct: bool = False) -> str:
-        a, f, m = b["tasks"], b["folds"], 100 if pct else 1
-        unit = "%" if pct else ""
-        return (
-            f"{m * a['est']:.2f}{unit} [{m * a['lo']:.2f}, {m * a['hi']:.2f}], "
-            f"folds [{m * f['lo']:.2f}, {m * f['hi']:.2f}]"
-        )
+    def show(b: dict, digits: int = 2) -> str:
+        return render(b, digits)
 
     out = ["", "## A learned router for the by-use weights (fourth addendum)", ""]
     out += ["Positive control, registered in PREDICTIONS.md before the router was fit. A held-out "]
@@ -217,14 +267,15 @@ def section(s: dict) -> str:
     for k, label in names.items():
         r = s["routers"][k]
         out += [
-            f"| {label} | {show(r['misrouted'])} | {r['uses_sent_free']} | "
+            f"| {label} | {show(r['misrouted'], 3)} | {r['uses_sent_free']} | "
             f"{r['free_sent_uses']} | {show(r['cost'])} | {show(r['saving'])} | "
             f"{show(r['share_of_perfect'])} |"
         ]
     t, v = s["routers"]["router"], s["verdicts"]
     out += ["", "| | prediction | observed | verdict |", "|---|---|---|---|"]
-    out += [f"| T1 | router misroutes under 0.15 | {show(t['misrouted'])} | {v['T1']} |"]
+    out += [f"| T1 | router misroutes under 0.15 | {show(t['misrouted'], 3)} | {v['T1']} |"]
     out += [f"| T2 | routed search cheaper than usage weights | {show(t['saving'])} | {v['T2']} |"]
+    out += ["", t1_note(t["misrouted"]["tasks"], t["misrouted_count"])]
     out += ["", "Coefficients per fold (standardised features; positive favours library-using):"]
     for m in s["models"]:
         coef = ", ".join(f"{k} {x:+.2f}" for k, x in m["coef"].items())

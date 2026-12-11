@@ -294,14 +294,16 @@ Positive control, registered in PREDICTIONS.md before the router was fit. A held
 
 | router | misrouted | library-using sent free | library-free sent to library group | mean cost | saving over usage weights | share of the perfect saving |
 |---|---|---|---|---|---|---|
-| logistic | 0.11 [0.07, 0.15], folds [0.05, 0.17] | 11 | 11 | 5.81 [5.37, 6.25], folds [5.61, 6.02] | 0.12 [0.03, 0.21], folds [0.01, 0.23] | 0.40 [0.10, 0.66], folds [0.03, 0.68] |
-| always library-using | 0.16 [0.11, 0.21], folds [0.09, 0.21] | 0 | 32 | 5.95 [5.53, 6.38], folds [5.76, 6.14] | -0.03 [-0.08, 0.03], folds [-0.08, 0.03] | -0.09 [-0.29, 0.12], folds [-0.33, 0.09] |
-| by shape | 0.14 [0.10, 0.20], folds [0.08, 0.21] | 13 | 16 | 5.85 [5.41, 6.28], folds [5.70, 6.00] | 0.08 [-0.01, 0.16], folds [-0.04, 0.22] | 0.27 [-0.03, 0.54], folds [-0.21, 0.63] |
+| logistic | 0.110 [0.070, 0.155], folds [0.050, 0.170] | 11 | 11 | 5.81 [5.37, 6.25], folds [5.61, 6.02] | 0.12 [0.03, 0.21], folds [0.01, 0.23] | 0.40 [0.10, 0.66], folds [0.03, 0.68] |
+| always library-using | 0.160 [0.110, 0.210], folds [0.090, 0.215] | 0 | 32 | 5.95 [5.53, 6.38], folds [5.76, 6.14] | -0.03 [-0.08, 0.03], folds [-0.08, 0.03] | -0.09 [-0.29, 0.12], folds [-0.33, 0.09] |
+| by shape | 0.145 [0.100, 0.195], folds [0.080, 0.210] | 13 | 16 | 5.85 [5.41, 6.28], folds [5.70, 6.00] | 0.08 [-0.01, 0.16], folds [-0.04, 0.22] | 0.27 [-0.03, 0.54], folds [-0.21, 0.63] |
 
 | | prediction | observed | verdict |
 |---|---|---|---|
-| T1 | router misroutes under 0.15 | 0.11 [0.07, 0.15], folds [0.05, 0.17] | inconclusive |
+| T1 | router misroutes under 0.15 | 0.110 [0.070, 0.155], folds [0.050, 0.170] | inconclusive |
 | T2 | routed search cheaper than usage weights | 0.12 [0.03, 0.21], folds [0.01, 0.23] | confirmed |
+
+T1: the upper end over tasks is 0.155, 31 of 200 tasks, so the interval does not lie below 0.15. For 22 of 200 misrouted, the Wilson interval is [0.074, 0.161] and the exact binomial interval [0.070, 0.162].
 
 Coefficients per fold (standardised features; positive favours library-using):
 - fold 0 (151 of 160 training tasks library-using; shape rule {'larger': 'uses', 'same': 'uses', 'smaller': 'uses'}): intercept +4.86; output/input height +0.90, output/input width +1.02, output/input area +0.63, colours in input +0.24, colours in output +0.05, output left-right symmetric +0.17, output up-down symmetric -0.01, input left-right symmetric +0.92, input up-down symmetric -0.34, share of equal cells (same shape, else 0) -0.91
