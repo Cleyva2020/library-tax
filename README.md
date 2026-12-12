@@ -264,23 +264,61 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
 
 - **The bound.** At most 1/p programs have probability p or more, so search in probability order
   reaches a program of probability p within 1/p evaluations (the counting behind Levin search;
-  Levin, 1973). This repo measures how tight it is on held-out searches; Probe (Barke et al.,
-  2020) rounds costs to the nearest integer, which can break it. Orseau et al. (2018, Theorem 3)
-  prove the tree-search form: depth over probability.
-- **Library and weights.** EC2's ablation has weights only (62% of held-out list tasks) and
-  library plus weights (79%) but no library-without-reweighting arm, the one that isolates this
-  cost (Ellis et al., 2018). On ARC, DreamCoder reports solve counts only (Alford et al., 2021);
-  later library iterations sometimes hurt (Bober-Irizar and Banerjee, 2024).
+  Levin, 1973). This repo measures how tight it is on held-out searches. Probe (Barke et al., 2020)
+  rounds each rule's cost to the nearest integer and notes that its search then follows probability
+  order only approximately; rounding to nearest, unlike rounding up, does not keep the Kraft sum at
+  most one, so the bound need not hold there. Orseau et al. (2018, Theorem 3) prove the tree-search
+  form: depth over probability.
+- **Library and weights.** EC2's ablation, run without its recognition model, has weights only (62%
+  of held-out list tasks) and library plus weights (79%) but no library-without-reweighting arm, the
+  one that isolates this cost (Ellis et al., 2018). On ARC, Alford et al. (2021) report only
+  DreamCoder's tasks solved per iteration (16 rising to 22 of 36 symmetry tasks). Bober-Irizar and
+  Banerjee (2024) find that compression adds few ARC tasks and that tasks solved sometimes fall in
+  later iterations, which they attribute to frequently used new primitives displacing simpler ones,
+  so that solutions grow longer and more often fit the examples but fail the test.
 - **The utility problem:** learned knowledge can slow a problem solver (Minton, 1990; Cropper,
   2020), but neither prices an abstraction against a reweighting refund.
-- **Compression:** Stitch (Bowers et al., 2023) at arity one, or byte-pair encoding on trees
-  (Gage, 1994; Sennrich et al., 2016). MDL's stop has not, as far as could be found, been tested
-  against held-out search cost.
+- **Compression:** Stitch (Bowers et al., 2023) at arity one, or byte-pair encoding on trees (Gage,
+  1994; Sennrich et al., 2016). MDL's stop has not, as far as could be found, been tested against
+  held-out search cost.
 - **Task-conditioned proposers.** DreamCoder's recognition network (Ellis et al., 2021) and
   language-model proposers such as LILO (Grand et al., 2024) condition on the task, which is the
-  kind of prior that can refund this cost. As far as could be found, they report tasks solved, not
-  the cost to tasks that do not use the library or how accurate the conditioning has to be; the
-  routing results here give that bar for one control.
+  kind of prior that can refund this cost. As far as could be found, they report mainly tasks solved
+  (and solve or search time), and neither isolates the cost to tasks that do not use the library or
+  how accurate the conditioning has to be; the routing results here give that bar for one control.
+
+## References
+
+- Alford, S., Gandhi, A., Rangamani, A., Banburski, A., Wang, T., Dandekar, S., Chin, J., Poggio,
+  T., and Chin, P. (2021). Neural-guided, bidirectional program search for abstraction and
+  reasoning. Complex Networks 2021. arXiv:2110.11536.
+- Barke, S., Peleg, H., and Polikarpova, N. (2020). Just-in-time learning for bottom-up enumerative
+  synthesis. OOPSLA 2020. doi:10.1145/3428295. arXiv:2010.08663.
+- Bober-Irizar, M., and Banerjee, S. (2024). Neural networks for abstraction and reasoning: Towards
+  broad generalization in machines. Preprint. arXiv:2402.03507.
+- Bowers, M., Olausson, T. X., Wong, L., Grand, G., Tenenbaum, J. B., Ellis, K., and Solar-Lezama,
+  A. (2023). Top-down synthesis for library learning. Proceedings of the ACM on Programming
+  Languages 7 (POPL), article 41, 1182–1213. doi:10.1145/3571234. arXiv:2211.16605.
+- Cropper, A. (2020). Forgetting to learn logic programs. Proceedings of the AAAI Conference on
+  Artificial Intelligence 34(4), 3676–3683. doi:10.1609/aaai.v34i04.5776. arXiv:1911.06643.
+- Ellis, K., Morales, L., Sablé-Meyer, M., Solar-Lezama, A., and Tenenbaum, J. (2018). Learning
+  libraries of subroutines for neurally-guided Bayesian program induction. Advances in Neural
+  Information Processing Systems 31 (NeurIPS 2018).
+- Ellis, K., Wong, C., Nye, M., Sablé-Meyer, M., Morales, L., Hewitt, L., Cary, L., Solar-Lezama,
+  A., and Tenenbaum, J. B. (2021). DreamCoder: Bootstrapping inductive program synthesis with
+  wake-sleep library learning. PLDI 2021. doi:10.1145/3453483.3454080.
+- Gage, P. (1994). A new algorithm for data compression. C Users Journal 12(2), February 1994.
+- Grand, G., Wong, L., Bowers, M., Olausson, T. X., Liu, M., Tenenbaum, J. B., and Andreas, J.
+  (2024). LILO: Learning interpretable libraries by compressing and documenting code. ICLR 2024.
+  arXiv:2310.19791.
+- Levin, L. A. (1973). Universal sequential search problems. Problemy Peredachi Informatsii 9(3),
+  115–116; English translation in Problems of Information Transmission 9(3), 265–266.
+- Minton, S. (1990). Quantitative results concerning the utility of explanation-based learning.
+  Artificial Intelligence 42(2–3), 363–391. doi:10.1016/0004-3702(90)90059-9.
+- Orseau, L., Lelis, L. H. S., Lattimore, T., and Weber, T. (2018). Single-agent policy tree search
+  with guarantees. NeurIPS 2018. arXiv:1811.10928.
+- Sennrich, R., Haddow, B., and Birch, A. (2016). Neural machine translation of rare words with
+  subword units. ACL 2016. arXiv:1508.07909.
 
 ## Data and licenses
 
