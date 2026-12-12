@@ -1,10 +1,26 @@
 # library-tax
 
-Program synthesis by search tries programs built from a fixed set of symbols, cheapest first,
-until one reproduces a task's examples. A symbol of probability p costs −log2 p bits, so a
-program's cost is its length in bits. *Library learning* adds new symbols that stand for common
-pieces of programs. This repo measures what a library costs the searches that do not use it, and
-whether learning the symbol probabilities (the *weights*) from past solutions refunds that cost.
+**Abstract.** Program synthesis by search tries programs in order of cost until one reproduces a
+task's examples. *Library learning* adds symbols that stand for reused pieces of programs, so the
+programs that use them get shorter and are found sooner. Every added symbol also takes probability
+from the others, so every program that does not use the library gets longer and is found later. This
+repo measures that cost, the library tax, and what gives it back. In a control with a planted
+library and 200 held-out tasks, the learned library saves the 168 tasks that use it 4.4 bits of
+search (about 21 times fewer programs tried) and costs the other 32 tasks 0.84 bits (about 1.8 times
+more). Learning one set of symbol weights from past solutions gives back 11% of that cost [−5, 27],
+which cannot be told from zero; one set of weights gives an abstraction the same weight on every
+task. Weights that know exactly which tasks use the library give back 87% [80, 94]. Telling which
+tasks those are is the job of a recogniser that looks at the task, such as DreamCoder's recognition
+network or a language model that proposes programs, and the job has a bar: a library-using task
+searched with the other group's weights loses 1.87 bits, more than the 1.30 a library-free task
+gains from its own group's weights, so in this control a recogniser pays off only if it errs on
+fewer than 15% [11, 19] of tasks. A simple learned recogniser erred on 11% [7, 15.5], too close to
+the bar to call, and recovered about 40% of a perfect recogniser's gain. On real ARC tasks the cost
+has the same sign (0.32 bits [0.14, 0.51], 11 tasks); the saving and the refund there are
+undetermined.
+
+A symbol of probability p costs −log2 p bits, so a program's cost is its length in bits; the symbol
+probabilities are the *weights*.
 
 **Example.** On ARC grid puzzles, `hcat(x, flip_lr(x))` places a grid beside its mirror image.
 Learned as an abstraction `f1`, that program shrinks from four symbols to two, `f1(x)`, and the
@@ -248,6 +264,11 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
 - **Compression:** Stitch (Bowers et al., 2023) at arity one, or byte-pair encoding on trees
   (Gage, 1994; Sennrich et al., 2016). MDL's stop has not, as far as could be found, been tested
   against held-out search cost.
+- **Task-conditioned proposers.** DreamCoder's recognition network (Ellis et al., 2021) and
+  language-model proposers such as LILO (Grand et al., 2024) condition on the task, which is the
+  kind of prior that can refund this cost. As far as could be found, they report tasks solved, not
+  the cost to tasks that do not use the library or how accurate the conditioning has to be; the
+  routing results here give that bar for one control.
 
 ## Data and licenses
 
@@ -282,3 +303,7 @@ programs (`control_tasks.jsonl`), and the numbers and verdicts of each addendum
 - **Longer programs**, where the cost seems to grow faster than the length arithmetic predicts,
   and **more libraries** (wake-sleep under several seeds), so intervals cover both.
 - **A stopping rule built for search**, such as MDL without the definition term.
+- **A language model as the recogniser.** A model that reads the task and proposes programs
+  conditions on the task, which is what refunds the cost here. The library then has to be shown to
+  it, so the matching question is what library functions a task does not need do to that task when
+  they sit in the prompt. Not measured here.
