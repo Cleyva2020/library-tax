@@ -130,7 +130,9 @@ at each fold's MDL stop minus the curve's minimum. Numbers: [results/report.md](
    rotations, mirrors or tiles; a library has to invent them.
 2. **Cost.** A symbol of probability p costs −log2 p bits, rounded up to 1/8 bit (Kraft holds).
 3. **Search.** Bottom-up enumeration in cost order with observational equivalence. Each candidate
-   executed is one evaluation. The budget is 2^17; ties break by a fixed hash of the tree.
+   executed is one evaluation. The budget is 2^17; ties break by a fixed hash of the tree. A
+   program that reproduces a task's training examples *fits* it, and *solves* it if it is also
+   right on the test inputs.
 4. **Library.** Greedily add the one-hole abstraction (e.g. `hcat(a, flip_lr(a))`) that most
    shortens the definitions plus an adaptive unigram code of the solutions; MDL stops when none
    does. This is Stitch at arity one, or byte-pair encoding on trees. Weights are add-one unigram.
@@ -181,8 +183,8 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   by giving the library 32–48% of the probability (uniform share 28–35%; exploratory). With the
   abstractions' learned counts set to zero and the base ops kept at their learned counts, the
   library costs these tasks −0.42 to −0.45 bits in every ordering: under learned weights the
-  abstractions' weight costs them about 1.2 bits, and making `hcat` and `vcat` dearer (8.1–8.6 bits
-  against 2.9–3.0) saves them about 0.4 (computed after the results).
+  abstractions' weight costs them about 1.2 bits, and making `hcat` and `vcat` dearer (`hcat`
+  8.1–8.6 bits against 2.9–3.0) saves them about 0.4 (computed after the results).
 - **Rarely used abstractions are refunded.** With 6 abstractions in both controls, learned weights
   refund 78% [74, 83] of the cost when the generator plants no reuse (each abstraction is still
   used 2–13 times in its fold's training corpus) and 21% [5, 34] for the planted
@@ -210,16 +212,17 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
 
 - **Small n on real tasks.** 28 of 400 ARC training tasks are fit at all and 4 use the library;
   two folds built no library and the ARC sweep ends at 3. The controls carry the statistics.
-- **The router is tested on generated tasks** (stated before it was fit). A router that clears the
-  bar here shows that the bar is reachable when a task's examples carry the signal, not that it
-  is on real tasks, where 4 held-out ARC tasks use the library.
+- **The router is tested on generated tasks** (stated before it was fit). A router that cleared
+  the bar here would show that the bar is reachable when a task's examples carry the signal, not
+  that it is on real tasks, where 4 held-out ARC tasks use the library; this one did not clearly
+  clear it.
 - **Five libraries, one search order.** Intervals resample tasks within five learned libraries;
   resampling the folds widens the registered order's refund interval to [−16, 36]%. On the
-  registered 32 tasks the five tie-break orders give costs of 0.73–0.93 bits (uniform weights),
-  savings of 4.2–4.6 and refunds of 18%, 2%, 16%, 16% and 1%.
+  registered 32 tasks the five tie-break orders give costs of 0.73–0.93 bits (uniform weights)
+  and refunds of 18%, 2%, 16%, 16% and 1%, and on the library-using tasks savings of 4.2–4.6.
 - **One configuration:** one seed for folds and controls, one greedy order per fold, one budget
-  (2^17), add-one smoothing, unigram weights, one-hole abstractions, and library-free programs of
-  only 2–4 nodes. Cost counts evaluations, not run time: an abstraction candidate is one
+  (2^17), add-one smoothing, unigram weights, one-hole abstractions, and, in the positive control,
+  library-free programs of only 2–4 nodes. Cost counts evaluations, not run time: an abstraction candidate is one
   evaluation but runs every op of its body. Counted in primitive operations (computed after the
   results), the control's cost is 1.23 bits [1.02, 1.42] instead of 0.90, the saving 3.94 instead
   of 4.32, and the refund 17% instead of 18%.
@@ -242,7 +245,7 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   results, P0a excepted (its probe grids are not stored), and found two choices the registration
   leaves open. In 5 of 10,000 resamples of P3b's
   refund on ARC the uniform-weight cost averages zero, so the refund is undefined; those draws are
-  left out, and counted as minus infinity they would move the lower end from −4.47 to −4.49. The
+  left out, and counted as minus infinity they would move the lower end from −447% to −449%. The
   t-interval for the 4 library-using ARC tasks uses the table quantile 3.182; the exact quantile
   changes its ends in the fourth decimal. No verdict changes.
 - **Not done:** a by-name comparison with Alford et al. (2021), whose 36 task IDs could not be
