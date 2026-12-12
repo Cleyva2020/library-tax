@@ -4,20 +4,24 @@
 task's examples. *Library learning* adds symbols that stand for reused pieces of programs, so the
 programs that use them get shorter and are found sooner. Every added symbol also takes probability
 from the others, so every program that does not use the library gets longer and is found later. This
-repo measures that cost, the library tax, and what gives it back. In a control with a planted
-library and 200 held-out tasks, the learned library saves the 168 tasks that use it 4.4 bits of
-search (about 21 times fewer programs tried) and costs the other 32 tasks 0.84 bits (about 1.8 times
-more). Learning one set of symbol weights from past solutions gives back 11% of that cost [−5, 27],
-which cannot be told from zero; one set of weights gives an abstraction the same weight on every
-task. Weights that know exactly which tasks use the library give back 87% [80, 94]. Telling which
-tasks those are is the job of a recogniser that looks at the task, such as DreamCoder's recognition
-network or a language model that proposes programs, and the job has a bar: a library-using task
-searched with the other group's weights loses 1.87 bits, more than the 1.30 a library-free task
-gains from its own group's weights, so in this control a recogniser pays off only if it errs on
-fewer than 15% [11, 19] of tasks. A simple learned recogniser erred on 11% [7, 15.5], too close to
-the bar to call, and recovered about 40% of a perfect recogniser's gain. On real ARC tasks the cost
-has the same sign (0.32 bits [0.14, 0.51], 11 tasks); the saving and the refund there are
-undetermined.
+repo measures that cost, the library tax, and what gives it back. In a synthetic control (200
+held-out tasks generated from planted mirror, rotation and tile abstractions on ARC grids), the
+learned library saves the 168 tasks that use it 4.4 bits of search (about 21 times fewer programs
+tried) and costs the other 32 tasks 0.84 bits (about 1.8 times more), with equally weighted symbols.
+Those 32 are rotation tasks, most of them rotations the learner failed to capture, not tasks
+unrelated to the library. Learning one set of symbol weights from past solutions gives back little
+of that cost: 11% [−5, 27] averaged over five orderings of equal-cost programs, 18% [0, 33] in the
+single ordering that was registered (the averages, used for the figures above, were added after the
+results). One set of weights gives an abstraction the same weight on every task. Weights that know
+exactly which tasks use the library give back 87% [80, 94]. Telling which tasks those are is the job
+of a recogniser that looks at the task, such as DreamCoder's recognition network or a language model
+that proposes programs, and the job has a bar: in this control, where 168 of 200 tasks use the
+library, a recogniser beats one shared set of learned weights only if it sends fewer than 15% [11,
+19] of tasks to the wrong group. A simple learned recogniser erred on 11% [7, 15.5] of these
+generated tasks, too close to the bar to call. On real ARC tasks the cost is positive but smaller
+than predicted: 0.15 bits [0.05, 0.27] on the 23 registered tasks, and 0.32 [0.14, 0.51] on the 11
+of them from folds that learned a library (the other 12 pay nothing by construction). The saving and
+the refund on ARC are undetermined.
 
 A symbol of probability p costs −log2 p bits, so a program's cost is its length in bits; the symbol
 probabilities are the *weights*.
@@ -62,21 +66,22 @@ tasks use, so the search with the library and its own group's weights runs about
 than the base search with learned weights. All 1,000 wrong-group searches still fit. Misrouting
 every task at the same rate, the recogniser beats context-free learned weights only while it errs on
 fewer than 15% [11, 19] of tasks (18% [13, 25] if only library-using tasks are misrouted); that
-holds for this control, where 168 of 200 tasks use the library, and the break-even rises as that
-share falls. A router that looks only at a task's examples, a logistic classifier on generic grid
-features fit per fold on the training tasks, picks which group's weights each held-out task is
-searched with; no new search is needed, because both groups' costs are already measured (registered
-before it was fit, [fourth addendum](PREDICTIONS.md)). It misroutes 22 of 200 tasks, 0.110 [0.070,
-0.155]: the upper end is above the 15% bar, and so are the Wilson and exact intervals, so whether it
-clears the bar is undecided. It still searches 0.116 bits [0.025, 0.205] per task faster than
-context-free learned weights, about 40% [10, 66] of a perfect router's 0.29. Sending every task to
-the library group misroutes 16% and saves nothing (−0.03 [−0.08, 0.03]). Routing by output shape
-misroutes 14.5% and saves 0.08 [−0.01, 0.16]. The router's mistakes are rotations sent to the
-library group and, mostly, mirrors or tiles of a half or a crop sent to the library-free group:
-tasks whose output has about the input's area, where output shape gives little signal. In the same
-control, minimum description length (MDL), the usual rule for choosing abstractions, stops adding
-them before held-out search cost stops falling. That is shown only in a control whose programs chain
-1 to 3 planted abstractions; on ARC the regret's interval includes zero.
+holds for this control, where 168 of 200 tasks use the library; if each task's costs stayed the
+same, the break-even would rise as that share falls. A router that looks only at a task's examples,
+a logistic classifier on generic grid features fit per fold on the training tasks, picks which
+group's weights each held-out task is searched with; no new search is needed, because both groups'
+costs are already measured (registered before it was fit, [fourth addendum](PREDICTIONS.md)). It
+misroutes 22 of 200 tasks, 0.110 [0.070, 0.155]: the upper end is above the 15% bar, and so are the
+Wilson and exact intervals, so whether it clears the bar is undecided. It still searches 0.116 bits
+[0.025, 0.205] per task faster than context-free learned weights, about 40% [10, 66] of a perfect
+router's 0.29. Sending every task to the library group misroutes 16% and saves nothing (−0.03
+[−0.08, 0.03]). Routing by output shape misroutes 14.5% and saves 0.08 [−0.01, 0.16]. The router's
+mistakes are rotations sent to the library group and, mostly, mirrors or tiles of a half or a crop
+sent to the library-free group: tasks whose output has about the input's area, where output shape
+gives little signal. In the same control, minimum description length (MDL), the usual rule for
+choosing abstractions, stops adding them before held-out search cost stops falling. That is shown
+only in a control whose programs chain 1 to 3 planted abstractions; on ARC the regret's interval
+includes zero.
 
 **How far to trust it.** The averages over orderings, the two broader estimates and the length
 comparison were computed after the results ([second addendum](PREDICTIONS.md)). The task-shape
@@ -88,10 +93,12 @@ library-free task is a rotation, which keeps a grid's area, though in 8 of the 3
 half, a crop or an enlarged copy; the planted mirrors and tiles enlarge a grid). And 25 of the 32
 share a generating program with a training task. So the 73% shows what weights of this form give
 back when one look at the task is this informative; it is not evidence about real tasks. Real ARC
-tasks, where the tests were registered, agree only in direction: library-free tasks from the folds
-that built a library pay 0.32 bits [0.14, 0.51] (n = 11). Of the 4 tasks that use the library,
-one (`445eab21`) fits its examples with a wrong program; the saving on the other 3, −4.4 bits
-[−9.1, 0.4], could be zero, and the refund is undetermined.
+tasks, where the tests were registered, agree only in direction: the registered cost is 0.15 bits
+[0.05, 0.27] (n = 23, below the 0.3–2.0 predicted), and the 11 of those tasks from folds that built
+a library pay 0.32 bits [0.14, 0.51] (a split made after the results; the other 12 pay nothing by
+construction). Of the 4 tasks that use the library, one (`445eab21`) fits its examples with a wrong
+program; the saving on the other 3, −4.4 bits [−9.1, 0.4], could be zero, and the refund is
+undetermined.
 
 ![Held-out search cost against library size](figures/sweep.png)
 
@@ -163,7 +170,7 @@ behind the finding:
 | P5b | Positive control, library-using tasks: at most −2 bits | −4.34 [−4.78, −3.91] | confirmed |
 | A1 | Positive control: weights fit by output shape refund at least 20 points more of the cost than usage weights | +58 points [38, 79] | confirmed |
 | A2 | By-shape weights save library-using tasks as much as usage weights, to within 0.25 bits | 0.00 [−0.07, 0.07] | confirmed |
-| A3 | Weights fit by library use, a reference no real system could use, refund at least half of the cost | 87% [81, 94] | confirmed |
+| A3 | Weights fit by library use, a reference no real system could use, refund at least half of the cost | 87% [81, 94] (registered ordering; [80, 94] averaged over five) | confirmed |
 | R1 | By-use weights of the wrong group cost a library-using task more than the right group's save a library-free task | 0.56 [0.24, 0.90] bits more | confirmed |
 | R2 | A recogniser must misroute fewer than one task in five to beat context-free weights | break-even 0.15 [0.11, 0.19] | confirmed |
 | T1 | A router on the task's examples misroutes fewer than 15% of tasks | 0.110 [0.070, 0.155] | inconclusive |
@@ -183,8 +190,9 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   by giving the library 32–48% of the probability (uniform share 28–35%; exploratory). With the
   abstractions' learned counts set to zero and the base ops kept at their learned counts, the
   library costs these tasks −0.42 to −0.45 bits in every ordering: under learned weights the
-  abstractions' weight costs them about 1.2 bits, and making `hcat` and `vcat` dearer (`hcat`
-  8.1–8.6 bits against 2.9–3.0) saves them about 0.4 (computed after the results).
+  abstractions' weight costs them about 1.2 bits, and the base ops' own reweighting, under which
+  `hcat` becomes dearer (8.1–8.6 bits against 2.9–3.0), saves them about 0.4 (computed after the
+  results).
 - **Rarely used abstractions are refunded.** With 6 abstractions in both controls, learned weights
   refund 78% [74, 83] of the cost when the generator plants no reuse (each abstraction is still
   used 2–13 times in its fold's training corpus) and 21% [5, 34] for the planted
@@ -234,7 +242,8 @@ program, often with equal costs. Resampling the groups instead gives A1 [37, 83]
   held-out curve, which biases it upward, and its bootstrap keeps that point fixed, so the interval
   leaves out the choice.
 - **Symbols chosen on the same tasks.** The 13 symbols were picked by inspecting ARC training
-  tasks, which are also the cross-validated tasks; that affects how many are fit, not the 2x2.
+  tasks, which are also the cross-validated tasks; that affects how many are fit and could affect
+  which tasks fall in each group; the 2x2 compares its arms on the same tasks.
 - **Outcome-defined split.** "Uses the library" depends on the programs found (the definition was
   registered); exploratory analyses came after the results (PREDICTIONS.md, Deviations). Split by
   the generating program instead, the positive control's cost hardly moves (0.87 bits on 26 of
