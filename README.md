@@ -357,3 +357,20 @@ programs (`control_tasks.jsonl`), and the numbers and verdicts of each addendum
   conditions on the task, which is what refunds the cost here. The library then has to be shown to
   it, so the matching question is what library functions a task does not need do to that task when
   they sit in the prompt. Not measured here.
+
+## Companion repositories
+
+Three small studies of one question: how does what is placed in front of a model, or of a search,
+shift what comes out, and what corrects the shift?
+
+- library-tax (this repository): a learned library placed in front of a program search. In its
+  control the library cost the searches that did not use it 0.84 bits on average; one set of learned
+  weights gave little of that back, and weights that knew which tasks use the library gave back most
+  of it.
+- [review-vs-resolve](https://github.com/Cleyva2020/review-vs-resolve): a model's own answer placed
+  in front of it. A review mostly handed the first answer back, right or wrong; a fresh attempt is
+  an independent draw, and two of them can be compared.
+- [skill-vs-harness](https://github.com/Cleyva2020/skill-vs-harness): instructions, or a program's
+  questions, placed in front of a model that reviews a report. With no instructions the main error
+  was the false alarm; a short guide removed nearly all of it for the strongest models, and the
+  program was only as good as its list of claims.
